@@ -191,28 +191,6 @@ struct SettingsView: View {
                     title: "Version",
                     value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
                 )
-                
-                Divider()
-                    .padding(.leading, 52)
-                
-                // Build
-                infoRow(
-                    icon: "hammer.fill",
-                    iconColor: .orange,
-                    title: "Build",
-                    value: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-                )
-                
-                Divider()
-                    .padding(.leading, 52)
-                
-                // Developer
-                infoRow(
-                    icon: "person.fill",
-                    iconColor: .cyan,
-                    title: "Developer",
-                    value: "ymzEmre"
-                )
             }
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
