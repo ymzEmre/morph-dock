@@ -13,6 +13,7 @@ struct ContentView: View {
     @Query(sort: \DockProfile.createdAt) private var profiles: [DockProfile]
     
     let morphEngine: MorphEngine
+    let appSettings: AppSettings
     
     @State private var editingProfile: DockProfile?
     @State private var showingAddProfile = false
@@ -23,11 +24,13 @@ struct ContentView: View {
     enum SidebarSection: String, CaseIterable {
         case dashboard = "Dashboard"
         case profiles = "Profiles"
+        case settings = "Settings"
         
         var icon: String {
             switch self {
             case .dashboard: return "gauge.with.dots.needle.33percent"
             case .profiles: return "rectangle.stack.fill"
+            case .settings: return "gearshape.fill"
             }
         }
     }
@@ -121,6 +124,8 @@ struct ContentView: View {
             dashboardView
         case .profiles:
             profilesListView
+        case .settings:
+            SettingsView(appSettings: appSettings)
         }
     }
     
@@ -510,6 +515,6 @@ struct StatBadge: View {
 }
 
 #Preview {
-    ContentView(morphEngine: MorphEngine())
+    ContentView(morphEngine: MorphEngine(), appSettings: AppSettings())
         .modelContainer(for: DockProfile.self, inMemory: true)
 }

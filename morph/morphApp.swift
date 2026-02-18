@@ -12,6 +12,7 @@ import SwiftData
 struct morphApp: App {
     
     @State private var morphEngine = MorphEngine()
+    @State private var appSettings = AppSettings()
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -29,15 +30,21 @@ struct morphApp: App {
     var body: some Scene {
         // Main Window
         WindowGroup(id: "main") {
-            ContentView(morphEngine: morphEngine)
+            ContentView(morphEngine: morphEngine, appSettings: appSettings)
                 .frame(minWidth: 760, minHeight: 520)
+                .onAppear {
+                    appSettings.applyAllSettings()
+                }
         }
         .modelContainer(sharedModelContainer)
         .windowStyle(.automatic)
         .defaultSize(width: 900, height: 620)
         
         // Menu Bar Extra
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(
+            get: { appSettings.showInMenuBar },
+            set: { appSettings.showInMenuBar = $0 }
+        )) {
             MenuBarView(morphEngine: morphEngine)
                 .modelContainer(sharedModelContainer)
         } label: {
