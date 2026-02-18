@@ -12,6 +12,8 @@ struct ProfileCardView: View {
     let isActive: Bool
     let onApply: () -> Void
     let onEdit: () -> Void
+    let onEditWifi: () -> Void
+    let onEditSettings: () -> Void
     
     @State private var pulseActive = false
     
@@ -76,6 +78,9 @@ struct ProfileCardView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
             }
+            .onTapGesture {
+                onEditSettings()
+            }
             
             Spacer()
             
@@ -123,6 +128,9 @@ struct ProfileCardView: View {
                             .fill(environmentColor.opacity(0.12))
                             .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
                     )
+                    .onTapGesture {
+                        onEditWifi()
+                    }
                 }
             }
         } else {
@@ -136,6 +144,9 @@ struct ProfileCardView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(Capsule().fill(Color.secondary.opacity(0.08)))
+            .onTapGesture {
+                onEditWifi()
+            }
         }
     }
     
@@ -157,13 +168,7 @@ struct ProfileCardView: View {
             
             Spacer()
             
-            HStack(spacing: 4) {
-                Image(systemName: "pencil")
-                    .font(.system(size: 10, weight: .semibold))
-                Text("Edit")
-                    .font(.system(size: 10, weight: .semibold))
-            }
-            .foregroundStyle(.tertiary)
+
         }
     }
     

@@ -16,6 +16,7 @@ struct ContentView: View {
     let appSettings: AppSettings
     
     @State private var editingProfile: DockProfile?
+    @State private var editingProfileInitialTab: ProfileEditorView.EditorTab = .apps
     @State private var showingAddProfile = false
     @State private var showingHistory = false
     @State private var animateIn = false
@@ -56,7 +57,11 @@ struct ContentView: View {
                 profile: profile,
                 dockManager: morphEngine.dockManager,
                 wifiMonitor: morphEngine.wifiMonitor,
-                onDismiss: { editingProfile = nil }
+                initialTab: editingProfileInitialTab,
+                onDismiss: {
+                    editingProfile = nil
+                    editingProfileInitialTab = .apps
+                }
             )
         }
     }
@@ -184,6 +189,15 @@ struct ContentView: View {
                                     }
                                 },
                                 onEdit: {
+                                    editingProfileInitialTab = .apps
+                                    editingProfile = profile
+                                },
+                                onEditWifi: {
+                                    editingProfileInitialTab = .wifi
+                                    editingProfile = profile
+                                },
+                                onEditSettings: {
+                                    editingProfileInitialTab = .settings
                                     editingProfile = profile
                                 }
                             )
@@ -439,6 +453,15 @@ struct ContentView: View {
                             }
                         },
                         onEdit: {
+                            editingProfileInitialTab = .apps
+                            editingProfile = profile
+                        },
+                        onEditWifi: {
+                            editingProfileInitialTab = .wifi
+                            editingProfile = profile
+                        },
+                        onEditSettings: {
+                            editingProfileInitialTab = .settings
                             editingProfile = profile
                         }
                     )

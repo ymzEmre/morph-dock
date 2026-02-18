@@ -11,6 +11,7 @@ struct ProfileEditorView: View {
     @Bindable var profile: DockProfile
     let dockManager: DockManager
     let wifiMonitor: WiFiMonitor
+    var initialTab: EditorTab = .apps
     let onDismiss: () -> Void
     
     @State private var newWifiName: String = ""
@@ -81,6 +82,7 @@ struct ProfileEditorView: View {
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onAppear {
+            selectedTab = initialTab
             installedApps = dockManager.getInstalledApps()
             selectedApps = Set(profile.apps.map { $0.bundleIdentifier })
             knownNetworks = wifiMonitor.getKnownNetworks()
