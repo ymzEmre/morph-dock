@@ -14,6 +14,7 @@ struct ProfileCardView: View {
     let onEdit: () -> Void
     let onEditWifi: () -> Void
     let onEditSettings: () -> Void
+    let onDelete: () -> Void
     
     @State private var pulseActive = false
     
@@ -36,6 +37,21 @@ struct ProfileCardView: View {
         }
         .onChange(of: isActive) { _, newValue in
             pulseActive = newValue
+        }
+        .contextMenu {
+            Button {
+                onEdit()
+            } label: {
+                Label("Update Profile", systemImage: "pencil")
+            }
+            
+            Divider()
+            
+            Button(role: .destructive) {
+                onDelete()
+            } label: {
+                Label("Delete Profile", systemImage: "trash")
+            }
         }
     }
     

@@ -61,6 +61,11 @@ struct ContentView: View {
                 onDismiss: {
                     editingProfile = nil
                     editingProfileInitialTab = .apps
+                },
+                onDelete: {
+                    modelContext.delete(profile)
+                    editingProfile = nil
+                    editingProfileInitialTab = .apps
                 }
             )
         }
@@ -199,6 +204,11 @@ struct ContentView: View {
                                 onEditSettings: {
                                     editingProfileInitialTab = .settings
                                     editingProfile = profile
+                                },
+                                onDelete: {
+                                    withAnimation {
+                                        modelContext.delete(profile)
+                                    }
                                 }
                             )
                             .transition(.asymmetric(
@@ -463,6 +473,11 @@ struct ContentView: View {
                         onEditSettings: {
                             editingProfileInitialTab = .settings
                             editingProfile = profile
+                        },
+                        onDelete: {
+                            withAnimation {
+                                modelContext.delete(profile)
+                            }
                         }
                     )
                 }

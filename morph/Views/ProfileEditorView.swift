@@ -13,6 +13,9 @@ struct ProfileEditorView: View {
     let wifiMonitor: WiFiMonitor
     var initialTab: EditorTab = .apps
     let onDismiss: () -> Void
+    let onDelete: () -> Void
+    
+    @State private var showingDeleteConfirmation = false
     
     @State private var newWifiName: String = ""
     @State private var knownNetworks: [String] = []
@@ -518,6 +521,39 @@ struct ProfileEditorView: View {
                 .pickerStyle(.segmented)
             }
             .padding(.horizontal, 20)
+            
+            Divider()
+                .padding(.horizontal, 20)
+                .opacity(0.3)
+            
+            // Delete Profile Button
+            Button(role: .destructive) {
+                showingDeleteConfirmation = true
+            } label: {
+                HStack {
+                    Image(systemName: "trash")
+                    Text("Delete Profile")
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(Color.red.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.red.opacity(0.3), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.red)
+            .padding(.horizontal, 20)
+            .confirmationDialog("Are you sure you want to delete this profile?", isPresented: $showingDeleteConfirmation) {
+                Button("Delete Profile", role: .destructive) {
+                    onDelete()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("This action cannot be undone.")
+            }
             
             Spacer(minLength: 20)
         }
