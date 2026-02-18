@@ -1,0 +1,424 @@
+//
+//  ProfileEditorView.swift
+//  morph
+//
+//  Created by ymzEmre on 18.02.2026.
+//
+
+import SwiftUI
+
+struct ProfileEditorView: View {
+    @Bindable var profile: DockProfile
+    let dockManager: DockManager
+    let onDismiss: () -> Void
+    
+    @State private var newWifiName: String = ""
+    @State private var selectedApps: Set<String> = []
+    @State private var installedApps: [DockAppEntry] = []
+    @State private var searchQuery: String = ""
+    @State private var selectedTab: EditorTab = .apps
+    
+    enum EditorTab: String, CaseIterable {
+        case apps = "Apps"
+        case wifi = "Wi-Fi Networks"
+        case settings = "Settings"
+    }
+    
+    var filteredApps: [DockAppEntry] {
+        if searchQuery.isEmpty {
+            return installedApps
+        }
+        return installedApps.filter {
+            $0.name.localizedCaseInsensitiveContains(searchQuery)
+        }
+    }
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header
+            editorHeader
+            
+            Divider()
+                .opacity(0.3)
+            
+            // Tab Picker
+            Picker("", selection: $selectedTab) {
+                ForEach(EditorTab.allCases, id: \.self) { tab in
+                    Text(tab.rawValue).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            
+            // Content
+            ScrollView {
+                switch selectedTab {
+                case .apps:
+                    appsSection
+                case .wifi:
+                    wifiSection
+                case .settings:
+                    settingsSection
+                }
+            }
+            
+            Divider()
+                .opacity(0.3)
+            
+            // Footer
+            editorFooter
+        }
+        .frame(width: 500, height: 600)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onAppear {
+            installedApps = dockManager.getInstalledApps()
+            selectedApps = Set(profile.apps.map { $0.bundleIdentifier })
+        }
+    }
+    
+    // MARK: - Header
+    var editorHeader: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(environmentColor.gradient)
+                    .frame(width: 36, height: 36)
+                
+                Image(systemName: profile.environment.icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Edit Profile")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                
+                Text(profile.name)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            
+            Spacer()
+            
+            Button(action: onDismiss) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(20)
+    }
+    
+    // MARK: - Apps Section
+    var appsSection: some View {
+        VStack(spacing: 12) {
+            // Search
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                
+                TextField("Search apps...", text: $searchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 13))
+            }
+            .padding(10)
+            .background {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(.quaternary.opacity(0.5))
+            }
+            .padding(.horizontal, 20)
+            
+            // Current apps
+            if !profile.apps.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Current Dock Apps (\(profile.apps.count))")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 20)
+                    
+                    LazyVGrid(columns: [
+                        GridItem(.adaptive(minimum: 70))
+                    ], spacing: 8) {
+                        ForEach(profile.apps) { app in
+                            appChip(app: app, isSelected: true)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+            }
+            
+            Divider()
+                .padding(.horizontal, 20)
+                .opacity(0.3)
+            
+            // Available apps
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Available Apps")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 20)
+                
+                LazyVGrid(columns: [
+                    GridItem(.adaptive(minimum: 70))
+                ], spacing: 8) {
+                    ForEach(filteredApps) { app in
+                        appChip(app: app, isSelected: selectedApps.contains(app.bundleIdentifier))
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+            
+            Spacer(minLength: 20)
+        }
+    }
+    
+    func appChip(app: DockAppEntry, isSelected: Bool) -> some View {
+        Button {
+            toggleApp(app)
+        } label: {
+            VStack(spacing: 4) {
+                if let icon = getAppIcon(path: app.path) {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 32, height: 32)
+                } else {
+                    Image(systemName: "app.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32)
+                }
+                
+                Text(app.name)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .frame(width: 70, height: 64)
+            .background {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(isSelected ? environmentColor.opacity(0.15) : .clear)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(isSelected ? environmentColor.opacity(0.4) : Color.clear, lineWidth: 1)
+                    }
+            }
+            .overlay(alignment: .topTrailing) {
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.green)
+                        .offset(x: 4, y: -4)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+    
+    // MARK: - Wi-Fi Section
+    var wifiSection: some View {
+        VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Associated Wi-Fi Networks")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                
+                Text("This profile will automatically activate when connected to any of these networks.")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            
+            // Add new network
+            HStack(spacing: 8) {
+                Image(systemName: "wifi.circle")
+                    .font(.system(size: 16))
+                    .foregroundStyle(environmentColor)
+                
+                TextField("Enter Wi-Fi network name (SSID)", text: $newWifiName)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 13))
+                    .onSubmit { addWifiNetwork() }
+                
+                Button(action: addWifiNetwork) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(environmentColor)
+                }
+                .buttonStyle(.plain)
+                .disabled(newWifiName.isEmpty)
+            }
+            .padding(12)
+            .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(.quaternary.opacity(0.5))
+            }
+            .padding(.horizontal, 20)
+            
+            // Current networks
+            VStack(spacing: 6) {
+                ForEach(profile.wifiNetworkNames, id: \.self) { network in
+                    HStack {
+                        Image(systemName: "wifi")
+                            .font(.system(size: 13))
+                            .foregroundStyle(environmentColor)
+                        
+                        Text(network)
+                            .font(.system(size: 13, weight: .medium, design: .monospaced))
+                        
+                        Spacer()
+                        
+                        Button {
+                            removeWifiNetwork(network)
+                        } label: {
+                            Image(systemName: "minus.circle.fill")
+                                .font(.system(size: 16))
+                                .foregroundStyle(.red.opacity(0.7))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(10)
+                    .background {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(environmentColor.opacity(0.06))
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            
+            if profile.wifiNetworkNames.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "wifi.slash")
+                        .font(.system(size: 28))
+                        .foregroundStyle(.quaternary)
+                    
+                    Text("No networks assigned")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    
+                    Text("This profile acts as a fallback for unknown networks")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+            }
+            
+            Spacer(minLength: 20)
+        }
+        .padding(.top, 8)
+    }
+    
+    // MARK: - Settings Section
+    var settingsSection: some View {
+        VStack(spacing: 16) {
+            // Profile Name
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Profile Name")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                
+                TextField("Profile name", text: $profile.name)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 13))
+            }
+            .padding(.horizontal, 20)
+            
+            // Environment Type
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Environment Type")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                
+                Picker("", selection: Binding(
+                    get: { profile.environment },
+                    set: { profile.environment = $0 }
+                )) {
+                    ForEach(NetworkEnvironment.allCases) { env in
+                        Label(env.rawValue, systemImage: env.icon)
+                            .tag(env)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+            .padding(.horizontal, 20)
+            
+            Spacer(minLength: 20)
+        }
+        .padding(.top, 8)
+    }
+    
+    // MARK: - Footer
+    var editorFooter: some View {
+        HStack {
+            Text("\(selectedApps.count) apps selected")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+            
+            Spacer()
+            
+            Button("Cancel") {
+                onDismiss()
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            
+            Button("Save") {
+                saveChanges()
+                onDismiss()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(environmentColor)
+        }
+        .padding(20)
+    }
+    
+    // MARK: - Helpers
+    
+    private var environmentColor: Color {
+        switch profile.environment {
+        case .office: return Color(hue: 0.6, saturation: 0.65, brightness: 0.85)
+        case .home: return Color(hue: 0.08, saturation: 0.7, brightness: 0.9)
+        case .cafe: return Color(hue: 0.35, saturation: 0.6, brightness: 0.75)
+        case .custom: return Color(hue: 0.78, saturation: 0.6, brightness: 0.75)
+        }
+    }
+    
+    private func toggleApp(_ app: DockAppEntry) {
+        if selectedApps.contains(app.bundleIdentifier) {
+            selectedApps.remove(app.bundleIdentifier)
+        } else {
+            selectedApps.insert(app.bundleIdentifier)
+        }
+    }
+    
+    private func addWifiNetwork() {
+        guard !newWifiName.isEmpty else { return }
+        if !profile.wifiNetworkNames.contains(newWifiName) {
+            profile.wifiNetworkNames.append(newWifiName)
+        }
+        newWifiName = ""
+    }
+    
+    private func removeWifiNetwork(_ name: String) {
+        profile.wifiNetworkNames.removeAll { $0 == name }
+    }
+    
+    private func saveChanges() {
+        // Update apps from selected set
+        let newApps = installedApps.filter { selectedApps.contains($0.bundleIdentifier) }
+        profile.apps = newApps
+        profile.updatedAt = Date()
+    }
+    
+    private func getAppIcon(path: String) -> NSImage? {
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        return NSWorkspace.shared.icon(forFile: path)
+    }
+}

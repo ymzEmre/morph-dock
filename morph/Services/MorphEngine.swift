@@ -1,0 +1,198 @@
+//
+//  MorphEngine.swift
+//  morph
+//
+//  Created by ymzEmre on 18.02.2026.
+//
+
+import Foundation
+import SwiftData
+
+// MARK: - Morph Engine
+/// Orchestrates the Wi-Fi monitoring and Dock profile switching
+@Observable
+final class MorphEngine {
+    
+    // MARK: - Properties
+    let wifiMonitor = WiFiMonitor()
+    let dockManager = DockManager()
+    
+    var isAutoMorphEnabled: Bool = true {
+        didSet {
+            UserDefaults.standard.set(isAutoMorphEnabled, forKey: "isAutoMorphEnabled")
+        }
+    }
+    var currentProfileName: String?
+    var statusMessage: String = "Ready"
+    var isMorphing: Bool = false
+    var morphHistory: [MorphHistoryEntry] = []
+    var isOriginalState: Bool = true
+    
+    private var modelContext: ModelContext?
+    
+    // MARK: - Initialization
+    init() {
+        isAutoMorphEnabled = UserDefaults.standard.object(forKey: "isAutoMorphEnabled") as? Bool ?? true
+        
+        wifiMonitor.onNetworkChanged = { [weak self] newSSID in
+            guard let self else { return }
+            print("🦎 [Morph] Network changed to: \(newSSID) | Auto-morph: \(self.isAutoMorphEnabled) | Context ready: \(self.modelContext != nil)")
+            guard self.isAutoMorphEnabled, self.modelContext != nil else { return }
+            Task { @MainActor in
+                await self.handleNetworkChange(to: newSSID)
+            }
+        }
+    }
+    
+    func setModelContext(_ context: ModelContext) {
+        self.modelContext = context
+    }
+    
+    // MARK: - Profile Matching
+    
+    /// Find the profile that matches the given Wi-Fi network
+    func findMatchingProfile(for ssid: String) -> DockProfile? {
+        guard let context = modelContext else { return nil }
+        
+        let descriptor = FetchDescriptor<DockProfile>()
+        guard let profiles = try? context.fetch(descriptor) else { return nil }
+        
+        // First, try exact match on Wi-Fi network names
+        if let match = profiles.first(where: { $0.wifiNetworkNames.contains(ssid) }) {
+            return match
+        }
+        
+        // Then try café/public profile as fallback (empty wifiNetworkNames = catch-all)
+        if let catchAll = profiles.first(where: { $0.wifiNetworkNames.isEmpty && $0.environment == .cafe }) {
+            return catchAll
+        }
+        
+        return nil
+    }
+    
+    /// Handle network change event
+    @MainActor
+    func handleNetworkChange(to ssid: String) async {
+        guard !isMorphing else { return }
+        
+        statusMessage = "🔍 Detected: \(ssid)"
+        
+        if let profile = findMatchingProfile(for: ssid) {
+            await applyProfile(profile)
+        } else {
+            statusMessage = "📡 Connected to \(ssid) — No matching profile"
+        }
+    }
+    
+    /// Manually apply a specific profile
+    @MainActor
+    func applyProfile(_ profile: DockProfile) async {
+        isMorphing = true
+        statusMessage = "🦎 Morphing to \(profile.name)..."
+        
+        // Deactivate all profiles
+        if let context = modelContext {
+            let descriptor = FetchDescriptor<DockProfile>()
+            if let allProfiles = try? context.fetch(descriptor) {
+                for p in allProfiles {
+                    p.isActive = false
+                }
+            }
+        }
+        
+        do {
+            try await dockManager.applyProfile(profile)
+            profile.isActive = true
+            currentProfileName = profile.name
+            statusMessage = "✨ \(profile.name) active!"
+            isOriginalState = false
+            
+            // Add to history
+            morphHistory.insert(MorphHistoryEntry(
+                profileName: profile.name,
+                networkName: wifiMonitor.currentSSID,
+                timestamp: Date()
+            ), at: 0)
+            
+            // Keep only last 20 entries
+            if morphHistory.count > 20 {
+                morphHistory = Array(morphHistory.prefix(20))
+            }
+            
+            try? modelContext?.save()
+            
+        } catch {
+            statusMessage = "❌ Error: \(error.localizedDescription)"
+        }
+        
+        isMorphing = false
+    }
+    
+    /// Restore Dock to its original state (before any morph)
+    @MainActor
+    func restoreOriginalDock() async {
+        guard !isMorphing else { return }
+        
+        isMorphing = true
+        statusMessage = "🔄 Restoring original Dock..."
+        
+        // Deactivate all profiles
+        if let context = modelContext {
+            let descriptor = FetchDescriptor<DockProfile>()
+            if let allProfiles = try? context.fetch(descriptor) {
+                for p in allProfiles {
+                    p.isActive = false
+                }
+            }
+            try? context.save()
+        }
+        
+        do {
+            try await dockManager.restoreOriginalDock()
+            currentProfileName = nil
+            isOriginalState = true
+            statusMessage = "🏠 Original Dock restored!"
+            
+            // Add to history
+            morphHistory.insert(MorphHistoryEntry(
+                profileName: "↩ Original Dock",
+                networkName: wifiMonitor.currentSSID,
+                timestamp: Date()
+            ), at: 0)
+            
+            if morphHistory.count > 20 {
+                morphHistory = Array(morphHistory.prefix(20))
+            }
+        } catch {
+            statusMessage = "❌ Restore failed: \(error.localizedDescription)"
+        }
+        
+        isMorphing = false
+    }
+    
+    /// Create default profiles if none exist
+    func createDefaultProfilesIfNeeded() {
+        guard let context = modelContext else { return }
+        
+        let descriptor = FetchDescriptor<DockProfile>()
+        guard let existing = try? context.fetch(descriptor), existing.isEmpty else { return }
+        
+        let officeProfile = DockProfile.officePreset()
+        let homeProfile = DockProfile.homePreset()
+        let cafeProfile = DockProfile.cafePreset()
+        
+        context.insert(officeProfile)
+        context.insert(homeProfile)
+        context.insert(cafeProfile)
+        
+        try? context.save()
+    }
+}
+
+// MARK: - Morph History Entry
+struct MorphHistoryEntry: Identifiable {
+    let id = UUID()
+    let profileName: String
+    let networkName: String
+    let timestamp: Date
+}

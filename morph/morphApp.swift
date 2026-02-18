@@ -10,9 +10,12 @@ import SwiftData
 
 @main
 struct morphApp: App {
+    
+    @State private var morphEngine = MorphEngine()
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            DockProfile.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -24,9 +27,24 @@ struct morphApp: App {
     }()
 
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        // Main Window
+        WindowGroup(id: "main") {
+            ContentView(morphEngine: morphEngine)
+                .frame(minWidth: 760, minHeight: 520)
         }
         .modelContainer(sharedModelContainer)
+        .windowStyle(.automatic)
+        .defaultSize(width: 900, height: 620)
+        
+        // Menu Bar Extra
+        MenuBarExtra {
+            MenuBarView(morphEngine: morphEngine)
+                .modelContainer(sharedModelContainer)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "sparkle")
+            }
+        }
+        .menuBarExtraStyle(.window)
     }
 }
