@@ -13,140 +13,181 @@ struct ProfileCardView: View {
     let onApply: () -> Void
     let onEdit: () -> Void
     
+    @State private var pulseActive = false
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // Header
-            HStack(spacing: 12) {
-                // Environment Icon
-                ZStack {
+        VStack(alignment: .leading, spacing: 14) {
+            headerRow
+            wifiRow
+            appsRow
+        }
+        .padding(20)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onEdit()
+        }
+        .background {
+            cardBackground
+        }
+        .onAppear {
+            if isActive { pulseActive = true }
+        }
+        .onChange(of: isActive) { _, newValue in
+            pulseActive = newValue
+        }
+    }
+    
+    // MARK: - Header Row
+    private var headerRow: some View {
+        HStack(spacing: 12) {
+            // Environment Icon
+            ZStack {
+                if isActive {
                     Circle()
-                        .fill(environmentGradient)
-                        .frame(width: 44, height: 44)
-                        .shadow(color: environmentColor.opacity(0.4), radius: isActive ? 12 : 4, y: 2)
-                    
-                    Image(systemName: profile.environment.icon)
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .fill(environmentColor.opacity(0.2))
+                        .frame(width: 52, height: 52)
+                        .scaleEffect(pulseActive ? 1.15 : 1.0)
+                        .opacity(pulseActive ? 0 : 0.6)
+                        .animation(.easeInOut(duration: 2).repeatForever(autoreverses: false), value: pulseActive)
                 }
                 
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(profile.name)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundStyle(.primary)
-                        
-                        if isActive {
-                            Text("ACTIVE")
-                                .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(
-                                    Capsule()
-                                        .fill(Color.green.gradient)
-                                )
-                                .scaleEffect(1.0)
-                        }
-                    }
-                    
-                    Text(profile.environment.description)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
+                Circle()
+                    .fill(environmentGradient)
+                    .frame(width: 44, height: 44)
+                    .shadow(color: environmentColor.opacity(isActive ? 0.6 : 0.3), radius: isActive ? 16 : 4, y: 2)
                 
-                Spacer()
-                
-                // Quick Apply Button
-                Button(action: onApply) {
-                    Image(systemName: isActive ? "checkmark.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 28))
-                        .foregroundStyle(isActive ? .green : environmentColor)
-                }
-                .buttonStyle(.plain)
-                .disabled(isActive)
+                Image(systemName: profile.environment.icon)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(.white)
             }
             
-            // Wi-Fi Networks
-            if !profile.wifiNetworkNames.isEmpty {
-                HStack(spacing: 6) {
-                    Image(systemName: "wifi")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(profile.name)
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(isActive ? environmentColor : .primary)
                     
-                    ForEach(profile.wifiNetworkNames, id: \.self) { network in
+                    if isActive {
+                        activeBadge
+                    }
+                }
+                
+                Text(profile.environment.description)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            
+            Spacer()
+            
+            Button(action: onApply) {
+                Image(systemName: isActive ? "checkmark.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(isActive ? .green : environmentColor)
+            }
+            .buttonStyle(.plain)
+            .disabled(isActive)
+        }
+    }
+    
+    private var activeBadge: some View {
+        HStack(spacing: 3) {
+            Circle()
+                .fill(.green)
+                .frame(width: 6, height: 6)
+            Text("ACTIVE")
+                .font(.system(size: 9, weight: .heavy, design: .rounded))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(Color.green.gradient))
+    }
+    
+    // MARK: - Wi-Fi Row
+    @ViewBuilder
+    private var wifiRow: some View {
+        if !profile.wifiNetworkNames.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(profile.wifiNetworkNames, id: \.self) { network in
+                    HStack(spacing: 5) {
+                        Image(systemName: "wifi")
+                            .font(.system(size: 9, weight: .bold))
                         Text(network)
                             .font(.system(size: 11, weight: .medium, design: .monospaced))
-                            .foregroundStyle(environmentColor)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(
-                                Capsule()
-                                    .fill(environmentColor.opacity(0.12))
-                                    .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
-                            )
-                    }
-                }
-            } else {
-                HStack(spacing: 6) {
-                    Image(systemName: "globe")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    
-                    Text("Any public network (fallback)")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            
-            // Apps Grid
-            HStack(spacing: -6) {
-                ForEach(Array(profile.apps.prefix(8).enumerated()), id: \.element.id) { index, app in
-                    AppIconBubble(app: app)
-                        .offset(x: CGFloat(index) * 2)
-                        .zIndex(Double(8 - index))
-                }
-                
-                if profile.apps.count > 8 {
-                    Text("+\(profile.apps.count - 8)")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(.secondary)
-                        .padding(.leading, 12)
-                }
-                
-                Spacer()
-                
-                Button(action: onEdit) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("Edit")
-                            .font(.system(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(environmentColor)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 4)
                     .background(
                         Capsule()
-                            .fill(environmentColor.opacity(0.1))
+                            .fill(environmentColor.opacity(0.12))
+                            .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
                     )
                 }
-                .buttonStyle(.plain)
             }
-        }
-        .padding(20)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(
-                            isActive ? environmentColor.opacity(0.4) : Color.white.opacity(0.1),
-                            lineWidth: isActive ? 1.5 : 0.5
-                        )
-                }
-                .shadow(color: isActive ? environmentColor.opacity(0.15) : .black.opacity(0.08), radius: isActive ? 20 : 10, y: 4)
+        } else {
+            HStack(spacing: 5) {
+                Image(systemName: "globe")
+                    .font(.system(size: 9, weight: .bold))
+                Text("Any network (fallback)")
+                    .font(.system(size: 11, weight: .medium))
+            }
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.secondary.opacity(0.08)))
         }
     }
+    
+    // MARK: - Apps Row
+    private var appsRow: some View {
+        HStack(spacing: -6) {
+            ForEach(Array(profile.apps.prefix(8).enumerated()), id: \.element.id) { index, app in
+                AppIconBubble(app: app)
+                    .offset(x: CGFloat(index) * 2)
+                    .zIndex(Double(8 - index))
+            }
+            
+            if profile.apps.count > 8 {
+                Text("+\(profile.apps.count - 8)")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 12)
+            }
+            
+            Spacer()
+            
+            HStack(spacing: 4) {
+                Image(systemName: "pencil")
+                    .font(.system(size: 10, weight: .semibold))
+                Text("Edit")
+                    .font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundStyle(.tertiary)
+        }
+    }
+    
+    // MARK: - Card Background
+    private var cardBackground: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.ultraThinMaterial)
+            
+            if isActive {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(environmentColor.opacity(0.08))
+            }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(
+                    isActive ? environmentColor.opacity(0.5) : Color.white.opacity(0.1),
+                    lineWidth: isActive ? 2 : 0.5
+                )
+        }
+        .shadow(color: isActive ? environmentColor.opacity(0.25) : .black.opacity(0.08), radius: isActive ? 24 : 10, y: 4)
+    }
+    
     
     private var environmentColor: Color {
         switch profile.environment {

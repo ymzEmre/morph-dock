@@ -229,6 +229,39 @@ struct ContentView: View {
                 
                 Spacer()
                 
+                // Active profile indicator
+                if let activeProfile = profiles.first(where: { $0.isActive }) {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(.green)
+                            .frame(width: 7, height: 7)
+                        
+                        Image(systemName: activeProfile.environment.icon)
+                            .font(.system(size: 11, weight: .bold))
+                        
+                        Text(activeProfile.name)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule()
+                            .fill(activeEnvironmentColor(for: activeProfile).opacity(0.15))
+                            .stroke(activeEnvironmentColor(for: activeProfile).opacity(0.3), lineWidth: 0.5)
+                    )
+                } else {
+                    Text("No profile active")
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule()
+                                .fill(Color.secondary.opacity(0.08))
+                        )
+                }
+                
                 if morphEngine.isMorphing {
                     HStack(spacing: 6) {
                         ProgressView()
@@ -478,6 +511,15 @@ struct ContentView: View {
         modelContext.insert(newProfile)
         try? modelContext.save()
         editingProfile = newProfile
+    }
+    
+    private func activeEnvironmentColor(for profile: DockProfile) -> Color {
+        switch profile.environment {
+        case .office: return Color(hue: 0.6, saturation: 0.65, brightness: 0.85)
+        case .home: return Color(hue: 0.08, saturation: 0.7, brightness: 0.9)
+        case .cafe: return Color(hue: 0.35, saturation: 0.6, brightness: 0.75)
+        case .custom: return Color(hue: 0.78, saturation: 0.6, brightness: 0.75)
+        }
     }
 }
 

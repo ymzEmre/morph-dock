@@ -8,9 +8,22 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - App Delegate for termination event
+final class MorphAppDelegate: NSObject, NSApplicationDelegate {
+    
+    var dockManager: DockManager?
+    
+    func applicationWillTerminate(_ notification: Notification) {
+        // Backup dock on app close
+        dockManager?.backupDockOnLifecycle()
+        print("🦎 [App] Dock backed up on termination")
+    }
+}
+
 @main
 struct morphApp: App {
     
+    @NSApplicationDelegateAdaptor(MorphAppDelegate.self) private var appDelegate
     @State private var morphEngine = MorphEngine()
     @State private var appSettings = AppSettings()
     
@@ -34,6 +47,13 @@ struct morphApp: App {
                 .frame(minWidth: 760, minHeight: 520)
                 .onAppear {
                     appSettings.applyAllSettings()
+                    
+                    // Wire up delegate for termination backup
+                    appDelegate.dockManager = morphEngine.dockManager
+                    
+                    // Backup dock on app launch
+                    morphEngine.dockManager.backupDockOnLifecycle()
+                    print("🦎 [App] Dock backed up on launch")
                 }
         }
         .modelContainer(sharedModelContainer)
@@ -55,3 +75,4 @@ struct morphApp: App {
         .menuBarExtraStyle(.window)
     }
 }
+

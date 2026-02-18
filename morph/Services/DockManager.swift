@@ -19,6 +19,7 @@ final class DockManager {
     var lastAppliedDate: Date?
     var morphCount: Int = 0
     var hasOriginalBackup: Bool = false
+    var lastBackupDate: Date?
     
     private let dockPlistPath: String
     private let backupFileURL: URL
@@ -36,6 +37,13 @@ final class DockManager {
         
         // Check if backup already exists
         hasOriginalBackup = FileManager.default.fileExists(atPath: backupFileURL.path)
+        
+        // Load last backup date from file modification date
+        if hasOriginalBackup,
+           let attrs = try? FileManager.default.attributesOfItem(atPath: backupFileURL.path),
+           let modDate = attrs[.modificationDate] as? Date {
+            lastBackupDate = modDate
+        }
     }
     
     // MARK: - Dock Manipulation
@@ -175,16 +183,25 @@ final class DockManager {
         return try? PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
     }
     
-    /// Save the original Dock state to disk (called once before first morph)
-    private func saveOriginalBackup() {
-        guard let data = backupCurrentDock() else { return }
+    /// Save the current Dock state to disk
+    func saveOriginalBackup() {
+        guard let data = backupCurrentDock() else {
+            print("🦎 [Backup] Failed to read current dock state")
+            return
+        }
         do {
             try data.write(to: backupFileURL, options: .atomic)
             hasOriginalBackup = true
-            print("✅ Original Dock backup saved to \(backupFileURL.path)")
+            lastBackupDate = Date()
+            print("✅ Dock backup saved to \(backupFileURL.path)")
         } catch {
-            print("❌ Failed to save original Dock backup: \(error)")
+            print("❌ Failed to save Dock backup: \(error)")
         }
+    }
+    
+    /// Backup dock state — called on app launch and termination
+    func backupDockOnLifecycle() {
+        saveOriginalBackup()
     }
     
     /// Restore Dock to its original state (before any morph was applied)
