@@ -12,15 +12,22 @@ import SwiftData
 final class MorphAppDelegate: NSObject, NSApplicationDelegate {
     
     var morphEngine: MorphEngine?
+    var appSettings: AppSettings?
     
     func applicationWillTerminate(_ notification: Notification) {
-        // Backup dock on app close (safely via MorphEngine)
-        Task { @MainActor in
-            await morphEngine?.syncDefaultProfile()
+        if let settings = appSettings, settings.quitBehavior == .restoreDefault {
+             print("🦎 [App] Quit Behavior: Restore Default Profile")
+             morphEngine?.syncRestoreOriginalDock()
+             // Give time for synchronous file operations and killall command
+             Thread.sleep(forTimeInterval: 0.5)
+        } else {
+            // Default: Keep selected (Backup current state)
+            Task { @MainActor in
+                await morphEngine?.dockManager.saveOriginalBackup()
+            }
+            print("🦎 [App] Quit Behavior: Keep Selected (Backup saved)")
+            Thread.sleep(forTimeInterval: 0.2)
         }
-        print("🦎 [App] Termination backup requested via MorphEngine")
-        // Give a tiny bit of time for the sync (though it's synchronous logic mostly)
-        Thread.sleep(forTimeInterval: 0.1)
     }
 }
 
@@ -55,6 +62,7 @@ struct morphApp: App {
                     
                     // Wire up delegate for safe termination backup
                     appDelegate.morphEngine = morphEngine
+                    appDelegate.appSettings = appSettings
                     
                     // Backup dock on app launch (if safe)
                     // We need a slight delay to ensure modelContext is ready in ContentView

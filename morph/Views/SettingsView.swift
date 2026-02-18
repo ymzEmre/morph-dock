@@ -146,7 +146,7 @@ struct SettingsView: View {
     // MARK: - Startup Section
     private var startupSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(title: "Startup", icon: "power", color: .green)
+            sectionHeader(title: "Startup & Quit", icon: "power", color: .green)
             
             VStack(spacing: 0) {
                 settingsToggleRow(
@@ -159,6 +159,12 @@ struct SettingsView: View {
                         set: { appSettings.launchAtLogin = $0 }
                     )
                 )
+                
+                Divider()
+                    .padding(.leading, 52)
+                
+                // Quit behavior
+                quitBehaviorRow
             }
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -304,6 +310,45 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+    }
+    
+    private var quitBehaviorRow: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.red.opacity(0.12))
+                    .frame(width: 34, height: 34)
+                
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.red)
+            }
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text("When App Quits")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                
+                Text("Choose Dock behavior on exit")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            
+            Spacer()
+            
+            Picker("", selection: Binding(
+                get: { appSettings.quitBehavior },
+                set: { appSettings.quitBehavior = $0 }
+            )) {
+                ForEach(AppSettings.QuitBehavior.allCases) { behavior in
+                    Text(behavior.rawValue).tag(behavior)
+                }
+            }
+            .labelsHidden()
+            .frame(width: 180)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8) // Slightly tighter
     }
     
     // MARK: - Background

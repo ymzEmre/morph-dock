@@ -224,6 +224,12 @@ final class MorphEngine {
         
         try? context.save()
     }
+    
+    /// Synchronous restore for app termination
+    func syncRestoreOriginalDock() {
+        dockManager.restoreOriginalDockSync()
+        isOriginalState = true
+    }
 }
 
 // MARK: - Morph History Entry

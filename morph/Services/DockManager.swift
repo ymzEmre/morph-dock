@@ -228,6 +228,21 @@ final class DockManager {
         try await Task.sleep(for: .seconds(1))
     }
     
+    /// Synchronous restore for app termination
+    func restoreOriginalDockSync() {
+        guard hasOriginalBackup else { return }
+        
+        do {
+            let data = try Data(contentsOf: backupFileURL)
+            if let plist = try PropertyListSerialization.propertyList(from: data, options: .mutableContainersAndLeaves, format: nil) as? [String: Any] {
+                try writeDockPlist(plist)
+                restartDock()
+            }
+        } catch {
+            print("❌ [DockManager] Failed to sync-restore dock: \(error)")
+        }
+    }
+    
     /// Delete the original backup (e.g. user wants to set current state as new "original")
     func resetOriginalBackup() {
         try? FileManager.default.removeItem(at: backupFileURL)

@@ -20,6 +20,15 @@ final class AppSettings {
         static let showInDock = "app.showInDock"
         static let showInMenuBar = "app.showInMenuBar"
         static let launchAtLogin = "app.launchAtLogin"
+        static let quitBehavior = "app.quitBehavior"
+    }
+    
+    // MARK: - Enums
+    enum QuitBehavior: String, CaseIterable, Identifiable {
+        case restoreDefault = "Restore Default Profile"
+        case keepSelected = "Keep Selected Profile"
+        
+        var id: String { rawValue }
     }
     
     // MARK: - Properties
@@ -46,6 +55,14 @@ final class AppSettings {
             applyLaunchAtLogin()
         }
     }
+
+    
+    /// Behavior when the app quits
+    var quitBehavior: QuitBehavior {
+        didSet {
+            UserDefaults.standard.set(quitBehavior.rawValue, forKey: Keys.quitBehavior)
+        }
+    }
     
     // MARK: - Initialization
     init() {
@@ -61,6 +78,7 @@ final class AppSettings {
         self.showInDock = UserDefaults.standard.bool(forKey: Keys.showInDock)
         self.showInMenuBar = UserDefaults.standard.bool(forKey: Keys.showInMenuBar)
         self.launchAtLogin = UserDefaults.standard.bool(forKey: Keys.launchAtLogin)
+        self.quitBehavior = QuitBehavior(rawValue: UserDefaults.standard.string(forKey: Keys.quitBehavior) ?? "") ?? .restoreDefault
     }
     
     // MARK: - Apply Settings
