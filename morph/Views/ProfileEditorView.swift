@@ -36,6 +36,11 @@ struct ProfileEditorView: View {
         }
     }
     
+    /// Apps currently selected (for the "Current Dock Apps" section)
+    var currentSelectedApps: [DockAppEntry] {
+        installedApps.filter { selectedApps.contains($0.bundleIdentifier) }
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             // Header
@@ -136,10 +141,10 @@ struct ProfileEditorView: View {
             }
             .padding(.horizontal, 20)
             
-            // Current apps
-            if !profile.apps.isEmpty {
+            // Current apps (based on selectedApps)
+            if !currentSelectedApps.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Current Dock Apps (\(profile.apps.count))")
+                    Text("Current Dock Apps (\(currentSelectedApps.count))")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 20)
@@ -147,11 +152,12 @@ struct ProfileEditorView: View {
                     LazyVGrid(columns: [
                         GridItem(.adaptive(minimum: 70))
                     ], spacing: 8) {
-                        ForEach(profile.apps) { app in
+                        ForEach(currentSelectedApps) { app in
                             appChip(app: app, isSelected: true)
                         }
                     }
                     .padding(.horizontal, 20)
+                    .animation(.spring(response: 0.3), value: selectedApps)
                 }
             }
             
