@@ -132,45 +132,43 @@ struct ContentView: View {
     // MARK: - Dashboard
     var dashboardView: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                // Hero Section
-                heroSection
+            VStack(spacing: 14) {
+                // Compact Header: Title + Network in one card
+                dashboardHeader
+                    .opacity(animateIn ? 1 : 0)
+                    .offset(y: animateIn ? 0 : 15)
+                
+                // Restore Original Dock (inline, slim)
+                restoreCard
                     .opacity(animateIn ? 1 : 0)
                     .offset(y: animateIn ? 0 : 20)
                 
-                // Network Status
-                NetworkStatusView(
-                    wifiMonitor: morphEngine.wifiMonitor,
-                    morphEngine: morphEngine
-                )
-                .opacity(animateIn ? 1 : 0)
-                .offset(y: animateIn ? 0 : 30)
-                
-                // Stats Bar
-                statsBar
-                    .opacity(animateIn ? 1 : 0)
-                    .offset(y: animateIn ? 0 : 40)
-                
-                // Restore Original Dock Card
-                restoreCard
-                    .opacity(animateIn ? 1 : 0)
-                    .offset(y: animateIn ? 0 : 45)
-                
-                // Active Profile / Profiles Preview
+                // Profiles
                 if !profiles.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text("Profiles")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            
+                            Text("\(profiles.count)")
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(.purple.gradient))
                             
                             Spacer()
                             
                             Button {
                                 selectedSection = .profiles
                             } label: {
-                                Text("See All")
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(.purple)
+                                HStack(spacing: 3) {
+                                    Text("See All")
+                                        .font(.system(size: 11, weight: .semibold))
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 9, weight: .bold))
+                                }
+                                .foregroundStyle(.purple)
                             }
                             .buttonStyle(.plain)
                         }
@@ -195,75 +193,131 @@ struct ContentView: View {
                         }
                     }
                     .opacity(animateIn ? 1 : 0)
-                    .offset(y: animateIn ? 0 : 50)
+                    .offset(y: animateIn ? 0 : 25)
                 }
             }
-            .padding(24)
+            .padding(20)
         }
         .background {
             meshGradientBackground
         }
     }
     
-    // MARK: - Hero Section
-    var heroSection: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text("🦎")
-                        .font(.system(size: 32))
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Dock Morph")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [.purple, .blue, .cyan],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                        
-                        Text("Bukalemun Dock — Your dock adapts like magic ✨")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            
-            Spacer()
-            
-            if morphEngine.isMorphing {
-                ProgressView()
-                    .scaleEffect(0.8)
-                    .padding(.trailing, 8)
+    // MARK: - Dashboard Header (Hero + Network combined)
+    var dashboardHeader: some View {
+        VStack(spacing: 0) {
+            // Top row: Brand + Status
+            HStack(spacing: 10) {
+                Text("🦎")
+                    .font(.system(size: 24))
                 
-                Text("Morphing...")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.purple)
-            } else if !morphEngine.isOriginalState && morphEngine.dockManager.hasOriginalBackup {
-                Button {
-                    Task {
-                        await morphEngine.restoreOriginalDock()
-                    }
-                } label: {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Dock Morph")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [.purple, .blue, .cyan],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                    
+                    Text("Your dock adapts like magic")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.tertiary)
+                }
+                
+                Spacer()
+                
+                if morphEngine.isMorphing {
                     HStack(spacing: 6) {
-                        Image(systemName: "arrow.uturn.backward.circle.fill")
-                            .font(.system(size: 14))
-                        Text("Restore")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    }
-                    .foregroundStyle(.orange)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background {
-                        Capsule()
-                            .fill(.orange.opacity(0.12))
-                            .stroke(.orange.opacity(0.25), lineWidth: 0.5)
+                        ProgressView()
+                            .scaleEffect(0.7)
+                        Text("Morphing...")
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.purple)
                     }
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+            
+            // Divider
+            Rectangle()
+                .fill(Color.white.opacity(0.06))
+                .frame(height: 1)
+                .padding(.horizontal, 12)
+            
+            // Bottom row: Network info
+            HStack(spacing: 10) {
+                // Wi-Fi icon
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    morphEngine.wifiMonitor.isConnected ? .blue : .red,
+                                    (morphEngine.wifiMonitor.isConnected ? Color.blue : Color.red).opacity(0.7)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 32, height: 32)
+                    
+                    Image(systemName: morphEngine.wifiMonitor.signalIcon)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(morphEngine.wifiMonitor.currentSSID)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                    
+                    Text(morphEngine.statusMessage)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.tertiary)
+                }
+                
+                Spacer()
+                
+                // Connection status pill
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(morphEngine.wifiMonitor.isConnected ? .green : .red)
+                        .frame(width: 6, height: 6)
+                    
+                    Text(morphEngine.wifiMonitor.isConnected ? "Connected" : "Offline")
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .foregroundStyle(morphEngine.wifiMonitor.isConnected ? .green : .red)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background {
+                    Capsule()
+                        .fill((morphEngine.wifiMonitor.isConnected ? Color.green : Color.red).opacity(0.1))
+                }
+                
+                if let lastDate = morphEngine.dockManager.lastAppliedDate {
+                    Text(lastDate, style: .relative)
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.quaternary)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 14)
+        }
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                }
+                .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
         }
     }
     
@@ -271,36 +325,26 @@ struct ContentView: View {
     var restoreCard: some View {
         Group {
             if morphEngine.dockManager.hasOriginalBackup {
-                HStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(.orange.opacity(0.12))
-                            .frame(width: 40, height: 40)
-                        
-                        Image(systemName: "arrow.uturn.backward.circle.fill")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(.orange)
-                    }
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.uturn.backward.circle.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.orange)
                     
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Original Dock")
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                        
-                        Text(morphEngine.isOriginalState
-                             ? "Currently using your original Dock layout"
-                             : "Restore your Dock to its state before any morph")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("Original Dock")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    
+                    Text(morphEngine.isOriginalState ? "Active" : "Saved")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(morphEngine.isOriginalState ? .green : .secondary)
                     
                     Spacer()
                     
                     if morphEngine.isOriginalState {
-                        HStack(spacing: 4) {
+                        HStack(spacing: 3) {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 12))
-                            Text("Active")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.system(size: 11))
+                            Text("Current")
+                                .font(.system(size: 10, weight: .semibold))
                         }
                         .foregroundStyle(.green)
                     } else {
@@ -310,75 +354,40 @@ struct ContentView: View {
                             }
                         } label: {
                             Text("Restore")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(.white)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 7)
-                                .background {
-                                    Capsule()
-                                        .fill(.orange.gradient)
-                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 5)
+                                .background(Capsule().fill(.orange.gradient))
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
                 .background {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(.ultraThinMaterial)
                         .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .stroke(
-                                    morphEngine.isOriginalState ? Color.green.opacity(0.3) : Color.orange.opacity(0.15),
+                                    morphEngine.isOriginalState ? Color.green.opacity(0.25) : Color.orange.opacity(0.12),
                                     lineWidth: 0.5
                                 )
                         }
-                        .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
+                        .shadow(color: .black.opacity(0.04), radius: 4, y: 2)
                 }
             }
-        }
-    }
-    
-    // MARK: - Stats Bar
-    var statsBar: some View {
-        HStack(spacing: 16) {
-            StatBadge(
-                icon: "rectangle.stack.fill",
-                label: "Profiles",
-                value: "\(profiles.count)",
-                color: .blue
-            )
-            
-            StatBadge(
-                icon: "arrow.triangle.2.circlepath",
-                label: "Total Morphs",
-                value: "\(morphEngine.dockManager.morphCount)",
-                color: .purple
-            )
-            
-            StatBadge(
-                icon: "wifi",
-                label: "Network",
-                value: morphEngine.wifiMonitor.isConnected ? "Active" : "Offline",
-                color: morphEngine.wifiMonitor.isConnected ? .green : .red
-            )
-            
-            StatBadge(
-                icon: "wand.and.stars",
-                label: "Auto-Morph",
-                value: morphEngine.isAutoMorphEnabled ? "ON" : "OFF",
-                color: morphEngine.isAutoMorphEnabled ? .green : .orange
-            )
         }
     }
     
     // MARK: - Profiles List View
     var profilesListView: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 14) {
                 HStack {
                     Text("All Profiles")
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
                     
                     Spacer()
                     
@@ -386,7 +395,7 @@ struct ContentView: View {
                         addNewProfile()
                     } label: {
                         Label("New Profile", systemImage: "plus.circle.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 12, weight: .semibold))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.purple)
@@ -408,24 +417,24 @@ struct ContentView: View {
                 }
                 
                 if profiles.isEmpty {
-                    VStack(spacing: 12) {
+                    VStack(spacing: 10) {
                         Image(systemName: "rectangle.stack.badge.plus")
-                            .font(.system(size: 40))
+                            .font(.system(size: 36))
                             .foregroundStyle(.quaternary)
                         
                         Text("No profiles yet")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.secondary)
                         
                         Text("Create your first Dock profile to get started")
-                            .font(.system(size: 13))
+                            .font(.system(size: 12))
                             .foregroundStyle(.tertiary)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 60)
+                    .padding(.vertical, 50)
                 }
             }
-            .padding(24)
+            .padding(20)
         }
         .background {
             meshGradientBackground
@@ -437,7 +446,6 @@ struct ContentView: View {
         ZStack {
             Color(nsColor: .windowBackgroundColor)
             
-            // Subtle gradient orbs
             Circle()
                 .fill(.purple.opacity(0.03))
                 .frame(width: 400, height: 400)
@@ -470,47 +478,6 @@ struct ContentView: View {
         modelContext.insert(newProfile)
         try? modelContext.save()
         editingProfile = newProfile
-    }
-}
-
-// MARK: - Stat Badge
-struct StatBadge: View {
-    let icon: String
-    let label: String
-    let value: String
-    let color: Color
-    
-    var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(color.opacity(0.1))
-                    .frame(width: 36, height: 36)
-                
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(color)
-            }
-            
-            Text(value)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(.primary)
-            
-            Text(label)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.tertiary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(0.1), lineWidth: 0.5)
-                }
-                .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
-        }
     }
 }
 
