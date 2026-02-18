@@ -162,7 +162,7 @@ struct ProfileCardView: View {
                     // Active Indicator (Static)
                     Image(systemName: "person.crop.circle.badge.checkmark")
                         .font(.system(size: 28))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(environmentColor)
                         .opacity(0.8)
                 }
             } else {
