@@ -55,6 +55,7 @@ struct ContentView: View {
             ProfileEditorView(
                 profile: profile,
                 dockManager: morphEngine.dockManager,
+                wifiMonitor: morphEngine.wifiMonitor,
                 onDismiss: { editingProfile = nil }
             )
         }

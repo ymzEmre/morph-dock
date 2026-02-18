@@ -10,9 +10,12 @@ import SwiftUI
 struct ProfileEditorView: View {
     @Bindable var profile: DockProfile
     let dockManager: DockManager
+    let wifiMonitor: WiFiMonitor
     let onDismiss: () -> Void
     
     @State private var newWifiName: String = ""
+    @State private var knownNetworks: [String] = []
+    @State private var showingNetworkPicker = false
     @State private var selectedApps: Set<String> = []
     @State private var installedApps: [DockAppEntry] = []
     @State private var searchQuery: String = ""
@@ -75,6 +78,7 @@ struct ProfileEditorView: View {
         .onAppear {
             installedApps = dockManager.getInstalledApps()
             selectedApps = Set(profile.apps.map { $0.bundleIdentifier })
+            knownNetworks = wifiMonitor.getKnownNetworks()
         }
     }
     
@@ -223,22 +227,112 @@ struct ProfileEditorView: View {
     // MARK: - Wi-Fi Section
     var wifiSection: some View {
         VStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Associated Wi-Fi Networks")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
-                
-                Text("This profile will automatically activate when connected to any of these networks.")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
+            wifiSectionHeader
+            wifiKnownNetworksPicker
+            wifiManualEntry
+            wifiCurrentNetworks
+            wifiEmptyState
+            Spacer(minLength: 20)
+        }
+        .padding(.top, 8)
+    }
+    
+    private var wifiSectionHeader: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Associated Wi-Fi Networks")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.primary)
             
-            // Add new network
+            Text("This profile will automatically activate when connected to any of these networks.")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+    }
+    
+    private var wifiKnownNetworksPicker: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Pick from saved networks")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.tertiary)
+                .padding(.horizontal, 20)
+            
+            if knownNetworks.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.orange)
+                    Text("No saved networks found")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.quaternary.opacity(0.3))
+                }
+                .padding(.horizontal, 20)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(availableKnownNetworks, id: \.self) { network in
+                            knownNetworkChip(network)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+            }
+        }
+    }
+    
+    /// Known networks not yet added to the profile
+    private var availableKnownNetworks: [String] {
+        knownNetworks.filter { !profile.wifiNetworkNames.contains($0) }
+    }
+    
+    private func knownNetworkChip(_ network: String) -> some View {
+        let isCurrent = network == wifiMonitor.currentSSID
+        
+        return Button {
+            addKnownNetwork(network)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: isCurrent ? "wifi" : "wifi.circle")
+                    .font(.system(size: 11, weight: .semibold))
+                Text(network)
+                    .font(.system(size: 12, weight: .medium))
+                Image(systemName: "plus")
+                    .font(.system(size: 10, weight: .bold))
+            }
+            .foregroundStyle(isCurrent ? .white : environmentColor)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background {
+                ZStack {
+                    if isCurrent {
+                        Capsule().fill(environmentColor.gradient)
+                    } else {
+                        Capsule().fill(environmentColor.opacity(0.1))
+                    }
+                    Capsule().stroke(environmentColor.opacity(0.25), lineWidth: 0.5)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+    
+    private var wifiManualEntry: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Or type manually")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.tertiary)
+                .padding(.horizontal, 20)
+            
             HStack(spacing: 8) {
-                Image(systemName: "wifi.circle")
-                    .font(.system(size: 16))
+                Image(systemName: "character.cursor.ibeam")
+                    .font(.system(size: 14))
                     .foregroundStyle(environmentColor)
                 
                 TextField("Enter Wi-Fi network name (SSID)", text: $newWifiName)
@@ -260,59 +354,83 @@ struct ProfileEditorView: View {
                     .fill(.quaternary.opacity(0.5))
             }
             .padding(.horizontal, 20)
-            
-            // Current networks
-            VStack(spacing: 6) {
-                ForEach(profile.wifiNetworkNames, id: \.self) { network in
-                    HStack {
-                        Image(systemName: "wifi")
-                            .font(.system(size: 13))
-                            .foregroundStyle(environmentColor)
-                        
-                        Text(network)
-                            .font(.system(size: 13, weight: .medium, design: .monospaced))
-                        
-                        Spacer()
-                        
-                        Button {
-                            removeWifiNetwork(network)
-                        } label: {
-                            Image(systemName: "minus.circle.fill")
-                                .font(.system(size: 16))
-                                .foregroundStyle(.red.opacity(0.7))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(10)
-                    .background {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(environmentColor.opacity(0.06))
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-            
-            if profile.wifiNetworkNames.isEmpty {
-                VStack(spacing: 8) {
-                    Image(systemName: "wifi.slash")
-                        .font(.system(size: 28))
-                        .foregroundStyle(.quaternary)
-                    
-                    Text("No networks assigned")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.secondary)
-                    
-                    Text("This profile acts as a fallback for unknown networks")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.tertiary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
-            }
-            
-            Spacer(minLength: 20)
         }
-        .padding(.top, 8)
+    }
+    
+    @ViewBuilder
+    private var wifiCurrentNetworks: some View {
+        if !profile.wifiNetworkNames.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Assigned networks (\(profile.wifiNetworkNames.count))")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+                    .padding(.horizontal, 20)
+                
+                VStack(spacing: 6) {
+                    ForEach(profile.wifiNetworkNames, id: \.self) { network in
+                        wifiNetworkRow(network)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+        }
+    }
+    
+    private func wifiNetworkRow(_ network: String) -> some View {
+        HStack {
+            Image(systemName: "wifi")
+                .font(.system(size: 13))
+                .foregroundStyle(environmentColor)
+            
+            Text(network)
+                .font(.system(size: 13, weight: .medium, design: .monospaced))
+            
+            if network == wifiMonitor.currentSSID {
+                Text("current")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.green)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.green.opacity(0.12)))
+            }
+            
+            Spacer()
+            
+            Button {
+                removeWifiNetwork(network)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.system(size: 16))
+                    .foregroundStyle(.red.opacity(0.7))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(10)
+        .background {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(environmentColor.opacity(0.06))
+        }
+    }
+    
+    @ViewBuilder
+    private var wifiEmptyState: some View {
+        if profile.wifiNetworkNames.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "wifi.slash")
+                    .font(.system(size: 28))
+                    .foregroundStyle(.quaternary)
+                
+                Text("No networks assigned")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+                
+                Text("This profile acts as a fallback for unknown networks")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.tertiary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 24)
+        }
     }
     
     // MARK: - Settings Section
@@ -404,6 +522,14 @@ struct ProfileEditorView: View {
             profile.wifiNetworkNames.append(newWifiName)
         }
         newWifiName = ""
+    }
+    
+    private func addKnownNetwork(_ network: String) {
+        if !profile.wifiNetworkNames.contains(network) {
+            withAnimation(.spring(response: 0.3)) {
+                profile.wifiNetworkNames.append(network)
+            }
+        }
     }
     
     private func removeWifiNetwork(_ name: String) {

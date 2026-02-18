@@ -284,6 +284,34 @@ final class WiFiMonitor: NSObject {
         default: return "wifi"
         }
     }
+    
+    // MARK: - Known Networks
+    
+    /// Get list of previously connected Wi-Fi networks using networksetup command
+    func getKnownNetworks() -> [String] {
+        guard let output = runCommand("/usr/sbin/networksetup", arguments: ["-listpreferredwirelessnetworks", "en0"]) else {
+            return []
+        }
+        
+        let lines = output.components(separatedBy: "\n")
+        var networks: [String] = []
+        
+        // First line is "Preferred networks on en0:", skip it
+        for line in lines.dropFirst() {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty {
+                networks.append(trimmed)
+            }
+        }
+        
+        // Put current SSID at the top if connected
+        if isConnected && currentSSID != "No Network" && currentSSID != "Scanning..." {
+            networks.removeAll { $0 == currentSSID }
+            networks.insert(currentSSID, at: 0)
+        }
+        
+        return networks
+    }
 }
 
 // MARK: - CLLocationManagerDelegate
