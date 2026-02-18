@@ -84,17 +84,6 @@ struct ContentView: View {
                     Label(section.rawValue, systemImage: section.icon)
                         .tag(section)
                 }
-            } header: {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkle")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.purple)
-                    Text("MORPH")
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
-                        .tracking(2)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom, 4)
             }
             
             Section("Quick Actions") {
