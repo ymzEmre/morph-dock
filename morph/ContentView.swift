@@ -109,13 +109,7 @@ struct ContentView: View {
                 }
                 .disabled(morphEngine.isOriginalState || !morphEngine.dockManager.hasOriginalBackup)
                 
-                // Refresh network
-                Button {
-                    morphEngine.wifiMonitor.updateCurrentNetwork()
-                } label: {
-                    Label("Refresh Network", systemImage: "arrow.clockwise")
-                        .font(.system(size: 12))
-                }
+
             }
         }
         .listStyle(.sidebar)
@@ -328,6 +322,23 @@ struct ContentView: View {
                 }
                 
                 Spacer()
+                
+                // Refresh Button
+                Button {
+                    morphEngine.wifiMonitor.updateCurrentNetwork()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.clockwise")
+                        Text("Refresh Network")
+                    }
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Color.secondary.opacity(0.1)))
+                }
+                .buttonStyle(.plain)
+                .help("Refresh Wi-Fi Scan")
                 
                 // Connection status pill
                 HStack(spacing: 5) {
