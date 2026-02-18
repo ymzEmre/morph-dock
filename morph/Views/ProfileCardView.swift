@@ -94,10 +94,6 @@ struct ProfileCardView: View {
                     Text(profile.name)
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(isActive ? environmentColor : .primary)
-                    
-                    if isActive {
-                        activeBadge
-                    }
                 }
                 
                 Text(profile.environment.description)
@@ -178,20 +174,6 @@ struct ProfileCardView: View {
                 .buttonStyle(.plain)
             }
         }
-    }
-    
-    private var activeBadge: some View {
-        HStack(spacing: 3) {
-            Circle()
-                .fill(.green)
-                .frame(width: 6, height: 6)
-            Text("ACTIVE")
-                .font(.system(size: 9, weight: .heavy, design: .rounded))
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(Capsule().fill(Color.green.gradient))
     }
     
     // MARK: - Wi-Fi Row
