@@ -71,6 +71,7 @@ final class DockProfile {
     var isActive: Bool
     var createdAt: Date
     var updatedAt: Date
+    var lastSyncedAt: Date? = nil
     
     var environment: NetworkEnvironment {
         get { NetworkEnvironment(rawValue: environmentRaw) ?? .custom }

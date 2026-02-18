@@ -429,6 +429,17 @@ struct ContentView: View {
                 Spacer()
                 
                 if isActive {
+                    // Sync Date
+                    if let lastBackup = morphEngine.dockManager.lastBackupDate {
+                        HStack(spacing: 4) {
+                            Image(systemName: "clock")
+                                .font(.system(size: 9))
+                            Text("\(lastBackup.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.system(size: 9, weight: .medium))
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                    
                     // Sync Button (Only when active)
                     Button {
                         Task {
@@ -437,7 +448,7 @@ struct ContentView: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.triangle.2.circlepath")
-                            Text("Sync Now")
+                            Text("Sync Dock")
                         }
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
@@ -447,6 +458,12 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     .help("Update default profile with current dock layout")
+                    
+                    // Active Indicator (Static)
+                    Image(systemName: "person.crop.circle.badge.checkmark")
+                        .font(.system(size: 28))
+                        .foregroundStyle(.green)
+                        .opacity(0.8)
                 } else {
                     Button {
                         Task {
@@ -478,16 +495,7 @@ struct ContentView: View {
                         .stroke(color.opacity(0.2), lineWidth: 0.5)
                 )
                 
-                if let lastBackup = morphEngine.dockManager.lastBackupDate {
-                    HStack(spacing: 4) {
-                        Image(systemName: "clock")
-                            .font(.system(size: 9))
-                        Text("Synced: \(lastBackup.formatted(date: .omitted, time: .shortened))")
-                            .font(.system(size: 10, weight: .medium))
-                    }
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                }
+
             }
         }
         .padding(20)
@@ -635,6 +643,7 @@ struct ContentView: View {
             // Update profile apps
             withAnimation {
                 profile.apps = newApps
+                profile.lastSyncedAt = Date()
             }
             
             // Save context explicitly just to be safe

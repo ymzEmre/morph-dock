@@ -104,38 +104,55 @@ struct ProfileCardView: View {
             
             if isActive {
                 HStack(alignment: .center, spacing: 12) {
+                    // Sync Date
+                    if let lastSync = profile.lastSyncedAt {
+                         HStack(spacing: 4) {
+                            Image(systemName: "clock")
+                                .font(.system(size: 9))
+                            Text(lastSync.formatted(date: .abbreviated, time: .shortened))
+                                .font(.system(size: 9, weight: .medium))
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                    
                     // Sync Button
                     Button {
                         isSyncing = true
-                        Task {
-                            onSync?()
-                            try? await Task.sleep(for: .seconds(1.5))
+                        onSync?()
+                        
+                        // Fake progress for 2.5s to match backend logic
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                             isSyncing = false
                         }
                     } label: {
-                        HStack(spacing: 4) {
-                            if isSyncing {
+                        if isSyncing {
+                            HStack(spacing: 4) {
                                 ProgressView()
                                     .controlSize(.small)
                                     .frame(width: 8, height: 8)
-                            } else {
-                                Image(systemName: "arrow.triangle.2.circlepath")
-                                    .font(.system(size: 10))
+                                Text("Syncing...")
                             }
-                            Text(isSyncing ? "..." : "Sync")
-                                .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.blue)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color.blue.opacity(0.1)))
+                        } else {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                Text("Sync Dock")
+                            }
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.blue)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color.blue.opacity(0.1)))
+                            .overlay(Capsule().stroke(Color.blue.opacity(0.3), lineWidth: 0.5))
                         }
-                        .foregroundStyle(.blue)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(Color.blue.opacity(0.1)))
-                        .overlay(
-                            Capsule().stroke(Color.blue.opacity(0.3), lineWidth: 0.5)
-                        )
                     }
                     .buttonStyle(.plain)
                     .disabled(isSyncing)
-                    .help("Update profile with current Dock layout")
+                    .help("Update profile with current dock layout")
                     
                     // Active Indicator (Static)
                     Image(systemName: "person.crop.circle.badge.checkmark")
