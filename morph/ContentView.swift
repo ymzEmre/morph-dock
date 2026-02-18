@@ -97,19 +97,6 @@ struct ContentView: View {
                 }
                 .toggleStyle(.switch)
                 .tint(.purple)
-                
-                // Restore original dock
-                Button {
-                    Task {
-                        await morphEngine.restoreOriginalDock()
-                    }
-                } label: {
-                    Label("Restore Original", systemImage: "arrow.uturn.backward.circle")
-                        .font(.system(size: 12))
-                }
-                .disabled(morphEngine.isOriginalState || !morphEngine.dockManager.hasOriginalBackup)
-                
-
             }
         }
         .listStyle(.sidebar)
