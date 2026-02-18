@@ -27,18 +27,36 @@ final class MorphEngine {
     var isMorphing: Bool = false
     var morphHistory: [MorphHistoryEntry] = []
     var isOriginalState: Bool = true
+    var morphDelay: TimeInterval = 0
     
     private var modelContext: ModelContext?
+    private var currentMorphTask: Task<Void, Never>?
     
     // MARK: - Initialization
     init() {
         isAutoMorphEnabled = UserDefaults.standard.object(forKey: "isAutoMorphEnabled") as? Bool ?? true
+        morphDelay = UserDefaults.standard.double(forKey: "app.delayDuration")
         
         wifiMonitor.onNetworkChanged = { [weak self] newSSID in
             guard let self else { return }
-            print("🦎 [Morph] Network changed to: \(newSSID) | Auto-morph: \(self.isAutoMorphEnabled) | Context ready: \(self.modelContext != nil)")
+            print("🦎 [Morph] Network changed to: \(newSSID) | Delay: \(self.morphDelay)s")
             guard self.isAutoMorphEnabled, self.modelContext != nil else { return }
-            Task { @MainActor in
+            
+            // Cancel previous pending task (debounce)
+            self.currentMorphTask?.cancel()
+            
+            self.currentMorphTask = Task { @MainActor in
+                // Wait for delay if configured
+                if self.morphDelay > 0 {
+                    self.statusMessage = "⏳ Waiting \(Int(self.morphDelay))s stability..."
+                    try? await Task.sleep(for: .seconds(self.morphDelay))
+                }
+                
+                guard !Task.isCancelled else {
+                    print("🦎 [Morph] Task cancelled (network flap)")
+                    return
+                }
+                
                 await self.handleNetworkChange(to: newSSID)
             }
         }

@@ -21,6 +21,7 @@ final class AppSettings {
         static let showInMenuBar = "app.showInMenuBar"
         static let launchAtLogin = "app.launchAtLogin"
         static let quitBehavior = "app.quitBehavior"
+        static let delayDuration = "app.delayDuration"
     }
     
     // MARK: - Enums
@@ -29,6 +30,30 @@ final class AppSettings {
         case keepSelected = "Keep Selected Profile"
         
         var id: String { rawValue }
+    }
+    
+    enum DelayDuration: TimeInterval, CaseIterable, Identifiable {
+        case instant = 0
+        case short = 5
+        case medium = 10
+        case long = 30
+        case oneMinute = 60
+        case fiveMinutes = 300
+        case tenMinutes = 600
+        
+        var id: TimeInterval { rawValue }
+        
+        var title: String {
+            switch self {
+            case .instant: return "Instant"
+            case .short: return "5 seconds"
+            case .medium: return "10 seconds"
+            case .long: return "30 seconds"
+            case .oneMinute: return "1 minute"
+            case .fiveMinutes: return "5 minutes"
+            case .tenMinutes: return "10 minutes"
+            }
+        }
     }
     
     // MARK: - Properties
@@ -64,6 +89,13 @@ final class AppSettings {
         }
     }
     
+    /// Auto-Morph Switch Delay
+    var delayDuration: DelayDuration {
+        didSet {
+            UserDefaults.standard.set(delayDuration.rawValue, forKey: Keys.delayDuration)
+        }
+    }
+    
     // MARK: - Initialization
     init() {
         // Register defaults
@@ -79,6 +111,7 @@ final class AppSettings {
         self.showInMenuBar = UserDefaults.standard.bool(forKey: Keys.showInMenuBar)
         self.launchAtLogin = UserDefaults.standard.bool(forKey: Keys.launchAtLogin)
         self.quitBehavior = QuitBehavior(rawValue: UserDefaults.standard.string(forKey: Keys.quitBehavior) ?? "") ?? .restoreDefault
+        self.delayDuration = DelayDuration(rawValue: UserDefaults.standard.double(forKey: Keys.delayDuration)) ?? .instant // Default to .instant if not set (or if 0 is read correctly)
     }
     
     // MARK: - Apply Settings

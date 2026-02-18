@@ -159,6 +159,11 @@ struct SettingsView: View {
                         set: { appSettings.launchAtLogin = $0 }
                     )
                 )
+                Divider()
+                    .padding(.leading, 52)
+                
+                // Delay
+                morphDelayRow
                 
                 Divider()
                     .padding(.leading, 52)
@@ -327,6 +332,45 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8) // Slightly tighter
+    }
+    
+    private var morphDelayRow: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.orange.opacity(0.12))
+                    .frame(width: 34, height: 34)
+                
+                Image(systemName: "timer")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.orange)
+            }
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Morph Delay")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                
+                Text("Wait for network stability")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            
+            Spacer()
+            
+            Picker("", selection: Binding(
+                get: { appSettings.delayDuration },
+                set: { appSettings.delayDuration = $0 }
+            )) {
+                ForEach(AppSettings.DelayDuration.allCases) { duration in
+                    Text(duration.title).tag(duration)
+                }
+            }
+            .labelsHidden()
+            .frame(width: 140)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
     
     // MARK: - Background

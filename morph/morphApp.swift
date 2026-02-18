@@ -79,6 +79,9 @@ struct morphApp: App {
                         }
                     }
                 }
+                .onChange(of: appSettings.delayDuration) { _, newValue in
+                     morphEngine.morphDelay = newValue.id 
+                }
         }
         .modelContainer(sharedModelContainer)
         .windowStyle(.automatic)
