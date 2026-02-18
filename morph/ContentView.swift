@@ -505,6 +505,13 @@ struct ContentView: View {
         }
         .padding(20)
         .contentShape(Rectangle())
+        .onTapGesture(count: 2) {
+            if !isActive {
+                Task {
+                    await morphEngine.restoreOriginalDock()
+                }
+            }
+        }
         .background {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Color(nsColor: .windowBackgroundColor))

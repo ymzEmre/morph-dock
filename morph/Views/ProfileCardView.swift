@@ -28,6 +28,9 @@ struct ProfileCardView: View {
         }
         .padding(20)
         .contentShape(Rectangle())
+        .onTapGesture(count: 2) {
+            if !isActive { onApply() }
+        }
         .onTapGesture {
             onEdit()
         }
