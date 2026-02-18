@@ -6,13 +6,15 @@
 //
 
 import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
 
 struct ProfileEditorView: View {
     @Bindable var profile: DockProfile
     let dockManager: DockManager
     let wifiMonitor: WiFiMonitor
     var initialTab: EditorTab = .apps
-    let onDismiss: () -> Void
+    let onDismiss: (Bool) -> Void
     let onDelete: () -> Void
     
     @State private var showingDeleteConfirmation = false
@@ -26,6 +28,7 @@ struct ProfileEditorView: View {
     @State private var wifiSearchQuery: String = ""
     @State private var selectedTab: EditorTab = .apps
     @State private var isSyncingDock: Bool = false
+    @State private var draggedApp: DockAppEntry? // For drag & drop reordering
     
     enum EditorTab: String, CaseIterable {
         case apps = "Apps"
@@ -43,8 +46,9 @@ struct ProfileEditorView: View {
     }
     
     /// Apps currently selected (for the "Current Dock Apps" section)
+    /// Using profile.apps directly ensures we respect the saved order
     var currentSelectedApps: [DockAppEntry] {
-        installedApps.filter { selectedApps.contains($0.bundleIdentifier) }
+        profile.apps
     }
     
     var body: some View {
@@ -142,7 +146,7 @@ struct ProfileEditorView: View {
             
             Spacer()
             
-            Button(action: onDismiss) {
+            Button(action: { onDismiss(false) }) {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 22))
                     .foregroundStyle(.secondary)
@@ -155,6 +159,37 @@ struct ProfileEditorView: View {
     // MARK: - Apps Section
     var appsSection: some View {
         VStack(spacing: 12) {
+            
+            // Sync from Dock Button
+            Button {
+                importFromDock()
+            } label: {
+                HStack(spacing: 6) {
+                    if isSyncingDock {
+                        ProgressView()
+                            .controlSize(.small)
+                            .frame(width: 12, height: 12)
+                    } else {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .font(.system(size: 11))
+                    }
+                    
+                    Text(isSyncingDock ? "Syncing..." : "Sync from active Dock")
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(Color.blue.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.blue.opacity(0.2), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(isSyncingDock)
+            .padding(.horizontal, 20)
+            .help("Restarts Dock to capture current layout and order")
             
             // Search
             HStack(spacing: 8) {
@@ -184,12 +219,17 @@ struct ProfileEditorView: View {
                     LazyVGrid(columns: [
                         GridItem(.adaptive(minimum: 70))
                     ], spacing: 8) {
-                        ForEach(currentSelectedApps) { app in
+                        ForEach(profile.apps) { app in
                             appChip(app: app, isSelected: true)
+                                .onDrag {
+                                    self.draggedApp = app
+                                    return NSItemProvider(object: app.bundleIdentifier as NSString)
+                                }
+                                .onDrop(of: [UTType.text], delegate: AppDragDelegate(item: app, apps: $profile.apps, draggedItem: $draggedApp))
                         }
                     }
                     .padding(.horizontal, 20)
-                    .animation(.spring(response: 0.3), value: selectedApps)
+                    .animation(.spring(response: 0.3), value: profile.apps)
                 }
             }
             
@@ -215,6 +255,37 @@ struct ProfileEditorView: View {
             }
             
             Spacer(minLength: 20)
+        }
+    }
+    
+    // MARK: - Drag Delegate
+    struct AppDragDelegate: DropDelegate {
+        let item: DockAppEntry
+        @Binding var apps: [DockAppEntry]
+        @Binding var draggedItem: DockAppEntry?
+        
+        func dropEntered(info: DropInfo) {
+            guard let draggedItem,
+                  draggedItem.id != item.id,
+                  let from = apps.firstIndex(where: { $0.id == draggedItem.id }),
+                  let to = apps.firstIndex(where: { $0.id == item.id })
+            else { return }
+            
+            if apps[to].id != draggedItem.id {
+                withAnimation {
+                    let fromApp = apps.remove(at: from)
+                    apps.insert(fromApp, at: to)
+                }
+            }
+        }
+        
+        func dropUpdated(info: DropInfo) -> DropProposal? {
+            return DropProposal(operation: .move)
+        }
+        
+        func performDrop(info: DropInfo) -> Bool {
+            self.draggedItem = nil
+            return true
         }
     }
     
@@ -596,14 +667,16 @@ struct ProfileEditorView: View {
             Spacer()
             
             Button("Cancel") {
-                onDismiss()
+                onDismiss(false)
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
             
             Button("Save") {
-                saveChanges()
-                onDismiss()
+                // Save context
+                try? profile.modelContext?.save()
+                
+                onDismiss(true)
             }
             .buttonStyle(.borderedProminent)
             .tint(environmentColor)
@@ -625,23 +698,18 @@ struct ProfileEditorView: View {
     private func toggleApp(_ app: DockAppEntry) {
         if selectedApps.contains(app.bundleIdentifier) {
             selectedApps.remove(app.bundleIdentifier)
+            // Remove from profile (preserving order of others)
+            if let index = profile.apps.firstIndex(where: { $0.bundleIdentifier == app.bundleIdentifier }) {
+                profile.apps.remove(at: index)
+            }
         } else {
             selectedApps.insert(app.bundleIdentifier)
+            // Append to end
+            profile.apps.append(app)
         }
-        
-        // Update profile
-        updateProfileApps()
     }
     
-    private func updateProfileApps() {
-        // Find DockAppEntry objects for selected IDs
-        // We need to preserve order if possible, but Set doesn't have order.
-        // For now, simple mapping.
-        let apps = installedApps.filter { selectedApps.contains($0.bundleIdentifier) }
-        profile.apps = apps
-    }
-    
-    // Import current persistent apps from Dock
+    // Import current persistent apps from Dock (Preserving Order)
     private func importFromDock() {
         isSyncingDock = true
         
@@ -655,11 +723,35 @@ struct ProfileEditorView: View {
             withAnimation {
                 if !currentBundleIDs.isEmpty {
                     selectedApps = Set(currentBundleIDs)
-                    updateProfileApps()
+                    
+                    var newApps: [DockAppEntry] = []
+                    // Reconstruct app list based on Dock order
+                    for id in currentBundleIDs {
+                        if let app = installedApps.first(where: { $0.bundleIdentifier == id }) {
+                            newApps.append(app)
+                        }
+                    }
+                    
+                    if !newApps.isEmpty {
+                        profile.apps = newApps
+                    }
                 }
                 isSyncingDock = false
             }
         }
+    }
+    
+    // Move app in the list (Reordering)
+    private func moveApp(from sourceID: String, to destinationID: String) -> Bool {
+        guard let fromIndex = profile.apps.firstIndex(where: { $0.bundleIdentifier == sourceID }),
+              let toIndex = profile.apps.firstIndex(where: { $0.bundleIdentifier == destinationID }),
+              fromIndex != toIndex else { return false }
+        
+        withAnimation {
+            let item = profile.apps.remove(at: fromIndex)
+            profile.apps.insert(item, at: toIndex)
+        }
+        return true
     }
     
     private func addWifiNetwork() {

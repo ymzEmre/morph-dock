@@ -58,7 +58,12 @@ struct ContentView: View {
                 dockManager: morphEngine.dockManager,
                 wifiMonitor: morphEngine.wifiMonitor,
                 initialTab: editingProfileInitialTab,
-                onDismiss: {
+                onDismiss: { saved in
+                    if saved && profile.isActive {
+                        Task {
+                            await morphEngine.applyProfile(profile)
+                        }
+                    }
                     editingProfile = nil
                     editingProfileInitialTab = .apps
                 },
