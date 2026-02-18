@@ -80,7 +80,7 @@ struct ProfileCardView: View {
             Spacer()
             
             Button(action: onApply) {
-                Image(systemName: isActive ? "checkmark.circle.fill" : "play.circle.fill")
+                Image(systemName: isActive ? "person.crop.circle.badge.checkmark" : "arrow.forward.circle.fill")
                     .font(.system(size: 28))
                     .foregroundStyle(isActive ? .green : environmentColor)
             }
