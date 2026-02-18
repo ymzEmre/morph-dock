@@ -17,6 +17,7 @@ struct ContentView: View {
     
     @State private var editingProfile: DockProfile?
     @State private var editingProfileInitialTab: ProfileEditorView.EditorTab = .apps
+    @State private var isNewProfile = false
     @State private var showingAddProfile = false
     @State private var showingHistory = false
     @State private var animateIn = false
@@ -59,12 +60,19 @@ struct ContentView: View {
                 wifiMonitor: morphEngine.wifiMonitor,
                 initialTab: editingProfileInitialTab,
                 onDismiss: { saved in
-                    if saved && profile.isActive {
-                        Task {
-                            await morphEngine.applyProfile(profile)
+                    if saved {
+                        if isNewProfile {
+                            modelContext.insert(profile)
+                            try? modelContext.save()
+                        }
+                        if profile.isActive {
+                            Task {
+                                await morphEngine.applyProfile(profile)
+                            }
                         }
                     }
                     editingProfile = nil
+                    isNewProfile = false
                     editingProfileInitialTab = .apps
                 },
                 onDelete: {
@@ -663,8 +671,7 @@ struct ContentView: View {
             wifiNetworkNames: [],
             apps: []
         )
-        modelContext.insert(newProfile)
-        try? modelContext.save()
+        isNewProfile = true
         editingProfile = newProfile
     }
     
