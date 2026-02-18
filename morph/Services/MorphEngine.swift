@@ -170,6 +170,43 @@ final class MorphEngine {
         isMorphing = false
     }
     
+    // MARK: - Default Profile Management
+    
+    /// Sync the current dock state to the original backup (only if NO custom profile is active)
+    /// - Parameter forceReload: If true, restarts Dock to force-flush pending changes to disk before backup
+    @MainActor
+    func syncDefaultProfile(forceReload: Bool = false) async {
+        guard let context = modelContext else { return }
+        
+        // 1. Check if any custom profile is active
+        let descriptor = FetchDescriptor<DockProfile>()
+        guard let profiles = try? context.fetch(descriptor) else { return }
+        
+        let isAnyProfileActive = profiles.contains { $0.isActive }
+        
+        // 2. Only sync if NO custom profile is active
+        if !isAnyProfileActive {
+            if forceReload {
+                print("🦎 [Sync] Forcing Dock restart to flush changes...")
+                statusMessage = "🔄 Saving changes..."
+                dockManager.restartDock()
+                // Wait for Dock to relaunch and flush to disk (crucial step!)
+                try? await Task.sleep(for: .seconds(2.5))
+            }
+            
+            print("🦎 [Sync] Backing up current dock as Default.")
+            dockManager.saveOriginalBackup()
+            statusMessage = "✅ Default profile updated"
+            
+            // Force UI update for timestamp
+            dockManager.lastBackupDate = Date()
+            isOriginalState = true
+        } else {
+            print("⚠️ [Sync] Cannot sync default profile because a custom profile is active.")
+            statusMessage = "⚠️ Cannot sync while custom profile is active"
+        }
+    }
+    
     /// Create default profiles if none exist
     func createDefaultProfilesIfNeeded() {
         guard let context = modelContext else { return }

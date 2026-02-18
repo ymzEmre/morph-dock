@@ -149,41 +149,30 @@ struct ContentView: View {
                     .opacity(animateIn ? 1 : 0)
                     .offset(y: animateIn ? 0 : 15)
                 
-                // Restore Original Dock (inline, slim)
-                restoreCard
-                    .opacity(animateIn ? 1 : 0)
-                    .offset(y: animateIn ? 0 : 20)
-                
-                // Profiles
-                if !profiles.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text("Profiles")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
-                            
-                            Text("\(profiles.count)")
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(.purple.gradient))
-                            
-                            Spacer()
-                            
-                            Button {
-                                selectedSection = .profiles
-                            } label: {
-                                HStack(spacing: 3) {
-                                    Text("See All")
-                                        .font(.system(size: 11, weight: .semibold))
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 9, weight: .bold))
-                                }
-                                .foregroundStyle(.purple)
-                            }
-                            .buttonStyle(.plain)
-                        }
+                // Profiles Section
+                VStack(alignment: .leading, spacing: 10) {
+                    // Header
+                    HStack {
+                        Text("Profiles")
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
                         
+                        Text("\(profiles.count + 1)") // +1 for Default
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(.purple.gradient))
+                        
+                        Spacer()
+                    }
+                    
+                    // List
+                    VStack(spacing: 12) {
+                        // 1. Default Profile (Original Dock)
+                        defaultProfileCard
+                            .transition(.move(edge: .leading))
+                        
+                        // 2. Custom Profiles
                         ForEach(profiles) { profile in
                             ProfileCardView(
                                 profile: profile,
@@ -217,9 +206,9 @@ struct ContentView: View {
                             ))
                         }
                     }
-                    .opacity(animateIn ? 1 : 0)
-                    .offset(y: animateIn ? 0 : 25)
                 }
+                .opacity(animateIn ? 1 : 0)
+                .offset(y: animateIn ? 0 : 20)
             }
             .padding(20)
         }
@@ -374,62 +363,133 @@ struct ContentView: View {
     }
     
     // MARK: - Restore Card
-    var restoreCard: some View {
-        Group {
-            if morphEngine.dockManager.hasOriginalBackup {
-                HStack(spacing: 10) {
-                    Image(systemName: "arrow.uturn.backward.circle.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.orange)
-                    
-                    Text("Original Dock")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    
-                    Text(morphEngine.isOriginalState ? "Active" : "Saved")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .foregroundStyle(morphEngine.isOriginalState ? .green : .secondary)
-                    
-                    Spacer()
-                    
-                    if morphEngine.isOriginalState {
-                        HStack(spacing: 3) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 11))
-                            Text("Current")
-                                .font(.system(size: 10, weight: .semibold))
-                        }
-                        .foregroundStyle(.green)
-                    } else {
-                        Button {
-                            Task {
-                                await morphEngine.restoreOriginalDock()
-                            }
-                        } label: {
-                            Text("Restore")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 5)
-                                .background(Capsule().fill(.orange.gradient))
-                        }
-                        .buttonStyle(.plain)
+    // MARK: - Default Profile Card
+    private var defaultProfileCard: some View {
+        // Active if NO custom profile is active
+        let isActive = profiles.allSatisfy { !$0.isActive }
+        let color = Color.gray
+        
+        return VStack(alignment: .leading, spacing: 14) {
+            // Header
+            HStack(spacing: 12) {
+                // Icon
+                ZStack {
+                    if isActive {
+                        Circle()
+                            .fill(color.opacity(0.2))
+                            .frame(width: 52, height: 52)
                     }
+                    
+                    Circle()
+                        .fill(color.gradient)
+                        .frame(width: 44, height: 44)
+                        .shadow(color: color.opacity(isActive ? 0.6 : 0.3), radius: isActive ? 16 : 4, y: 2)
+                    
+                    Image(systemName: "macwindow")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(
-                                    morphEngine.isOriginalState ? Color.green.opacity(0.25) : Color.orange.opacity(0.12),
-                                    lineWidth: 0.5
-                                )
+                
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Text("Default Profile")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(isActive ? color : .primary)
+                        
+                        if isActive {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(.green)
+                                    .frame(width: 6, height: 6)
+                                Text("ACTIVE")
+                                    .font(.system(size: 9, weight: .bold))
+                            }
+                            .foregroundStyle(.green)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color.green.opacity(0.15)))
                         }
-                        .shadow(color: .black.opacity(0.04), radius: 4, y: 2)
+                    }
+                    
+                    Text("Original macOS Dock configuration")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                
+                Spacer()
+                
+                if isActive {
+                    // Sync Button (Only when active)
+                    Button {
+                        Task {
+                            await morphEngine.syncDefaultProfile(forceReload: true)
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                            Text("Sync Now")
+                        }
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(.quaternary))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Update default profile with current dock layout")
+                } else {
+                    Button {
+                        Task {
+                            await morphEngine.restoreOriginalDock()
+                        }
+                    } label: {
+                        Image(systemName: "arrow.forward.circle.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(color)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+            
+            // Capabilities (Fixed)
+            HStack(spacing: 6) {
+                HStack(spacing: 5) {
+                    Image(systemName: "globe")
+                        .font(.system(size: 9, weight: .bold))
+                    Text("System Default")
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .foregroundStyle(color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule()
+                        .fill(color.opacity(0.12))
+                        .stroke(color.opacity(0.2), lineWidth: 0.5)
+                )
+                
+                if let lastBackup = morphEngine.dockManager.lastBackupDate {
+                    HStack(spacing: 4) {
+                        Image(systemName: "clock")
+                            .font(.system(size: 9))
+                        Text("Synced: \(lastBackup.formatted(date: .omitted, time: .shortened))")
+                            .font(.system(size: 10, weight: .medium))
+                    }
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                }
+            }
+        }
+        .padding(20)
+        .contentShape(Rectangle())
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color(nsColor: .windowBackgroundColor))
+                .shadow(color: .black.opacity(0.05), radius: 10, x: 0, y: 5)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(isActive ? color : .clear, lineWidth: isActive ? 2 : 0)
+                }
         }
     }
     

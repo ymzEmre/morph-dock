@@ -11,12 +11,16 @@ import SwiftData
 // MARK: - App Delegate for termination event
 final class MorphAppDelegate: NSObject, NSApplicationDelegate {
     
-    var dockManager: DockManager?
+    var morphEngine: MorphEngine?
     
     func applicationWillTerminate(_ notification: Notification) {
-        // Backup dock on app close
-        dockManager?.backupDockOnLifecycle()
-        print("🦎 [App] Dock backed up on termination")
+        // Backup dock on app close (safely via MorphEngine)
+        Task { @MainActor in
+            await morphEngine?.syncDefaultProfile()
+        }
+        print("🦎 [App] Termination backup requested via MorphEngine")
+        // Give a tiny bit of time for the sync (though it's synchronous logic mostly)
+        Thread.sleep(forTimeInterval: 0.1)
     }
 }
 
@@ -24,6 +28,7 @@ final class MorphAppDelegate: NSObject, NSApplicationDelegate {
 struct morphApp: App {
     
     @NSApplicationDelegateAdaptor(MorphAppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     @State private var morphEngine = MorphEngine()
     @State private var appSettings = AppSettings()
     
@@ -48,12 +53,23 @@ struct morphApp: App {
                 .onAppear {
                     appSettings.applyAllSettings()
                     
-                    // Wire up delegate for termination backup
-                    appDelegate.dockManager = morphEngine.dockManager
+                    // Wire up delegate for safe termination backup
+                    appDelegate.morphEngine = morphEngine
                     
-                    // Backup dock on app launch
-                    morphEngine.dockManager.backupDockOnLifecycle()
-                    print("🦎 [App] Dock backed up on launch")
+                    // Backup dock on app launch (if safe)
+                    // We need a slight delay to ensure modelContext is ready in ContentView
+                    Task {
+                        try? await Task.sleep(for: .seconds(0.5))
+                        await morphEngine.syncDefaultProfile()
+                    }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    if newPhase == .active {
+                        // Check for backup update when app becomes active
+                        Task {
+                            await morphEngine.syncDefaultProfile()
+                        }
+                    }
                 }
         }
         .modelContainer(sharedModelContainer)
