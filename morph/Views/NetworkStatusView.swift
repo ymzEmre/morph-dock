@@ -52,12 +52,6 @@ struct NetworkStatusView: View {
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.trailing)
-                
-                if let lastDate = morphEngine.dockManager.lastAppliedDate {
-                    Text(lastDate, style: .relative)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.tertiary)
-                }
             }
         }
         .padding(20)

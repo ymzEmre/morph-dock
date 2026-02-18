@@ -332,12 +332,6 @@ struct ContentView: View {
                     Capsule()
                         .fill((morphEngine.wifiMonitor.isConnected ? Color.green : Color.red).opacity(0.1))
                 }
-                
-                if let lastDate = morphEngine.dockManager.lastAppliedDate {
-                    Text(lastDate, style: .relative)
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(.quaternary)
-                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)

@@ -16,7 +16,7 @@ final class DockManager {
     // MARK: - Properties
     var isApplying: Bool = false
     var lastAppliedProfile: String?
-    var lastAppliedDate: Date?
+
     var morphCount: Int = 0
     var hasOriginalBackup: Bool = false
     var lastBackupDate: Date?
@@ -85,7 +85,7 @@ final class DockManager {
         
         // Update state
         lastAppliedProfile = profile.name
-        lastAppliedDate = Date()
+
         morphCount += 1
         
         // Small delay for the dock animation
@@ -222,7 +222,6 @@ final class DockManager {
         restartDock()
         
         lastAppliedProfile = nil
-        lastAppliedDate = Date()
         
         try await Task.sleep(for: .seconds(1))
     }
