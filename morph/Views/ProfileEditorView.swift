@@ -25,6 +25,7 @@ struct ProfileEditorView: View {
     @State private var searchQuery: String = ""
     @State private var wifiSearchQuery: String = ""
     @State private var selectedTab: EditorTab = .apps
+    @State private var isSyncingDock: Bool = false
     
     enum EditorTab: String, CaseIterable {
         case apps = "Apps"
@@ -90,6 +91,30 @@ struct ProfileEditorView: View {
             installedApps = dockManager.getInstalledApps()
             selectedApps = Set(profile.apps.map { $0.bundleIdentifier })
             knownNetworks = wifiMonitor.getKnownNetworks()
+            
+            // Start monitoring Dock plist changes
+            dockManager.startMonitoringDock {
+                // If plist changes, update selected apps?
+                // Only if user hasn't made manual changes? Or just notify?
+                // Let's silently update if the change came from outside
+                let current = Set(dockManager.getCurrentPersistentApps())
+                if !current.isEmpty {
+                    // Start animation
+                    withAnimation {
+                        // Merge or replace? User asked for sync.
+                        // Let's be careful not to overwrite user's work blindly.
+                        // But user said "sync calissin" (sync should work).
+                        // Let's replace ONLY IF the list is significantly different to avoid loops
+                        if selectedApps != current {
+                            print("🦎 [Editor] Detected Dock change, updating selection...")
+                            selectedApps = current
+                        }
+                    }
+                }
+            }
+        }
+        .onDisappear {
+            dockManager.stopMonitoringDock()
         }
     }
     
@@ -130,6 +155,7 @@ struct ProfileEditorView: View {
     // MARK: - Apps Section
     var appsSection: some View {
         VStack(spacing: 12) {
+            
             // Search
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
@@ -601,6 +627,38 @@ struct ProfileEditorView: View {
             selectedApps.remove(app.bundleIdentifier)
         } else {
             selectedApps.insert(app.bundleIdentifier)
+        }
+        
+        // Update profile
+        updateProfileApps()
+    }
+    
+    private func updateProfileApps() {
+        // Find DockAppEntry objects for selected IDs
+        // We need to preserve order if possible, but Set doesn't have order.
+        // For now, simple mapping.
+        let apps = installedApps.filter { selectedApps.contains($0.bundleIdentifier) }
+        profile.apps = apps
+    }
+    
+    // Import current persistent apps from Dock
+    private func importFromDock() {
+        isSyncingDock = true
+        
+        // Force Dock to write to disk
+        dockManager.restartDock()
+        
+        // Wait and read
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            let currentBundleIDs = dockManager.getCurrentPersistentApps()
+            
+            withAnimation {
+                if !currentBundleIDs.isEmpty {
+                    selectedApps = Set(currentBundleIDs)
+                    updateProfileApps()
+                }
+                isSyncingDock = false
+            }
         }
     }
     

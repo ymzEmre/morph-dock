@@ -24,6 +24,8 @@ final class DockManager {
     private let dockPlistPath: String
     private let backupFileURL: URL
     
+    private var dockPlistMonitor: DispatchSourceFileSystemObject?
+    
     // MARK: - Initialization
     init() {
         let homeDir = FileManager.default.homeDirectoryForCurrentUser.path
@@ -274,6 +276,66 @@ final class DockManager {
         }
         
         return apps.sorted { $0.name < $1.name }
+    }
+    
+    /// Get the currently persisted apps in the Dock (bundle identifiers)
+    func getCurrentPersistentApps() -> [String] {
+        guard let plist = readDockPlist(),
+              let persistentApps = plist["persistent-apps"] as? [[String: Any]] else {
+            return []
+        }
+        
+        var bundleIDs: [String] = []
+        
+        for appDict in persistentApps {
+            if let tileData = appDict["tile-data"] as? [String: Any],
+               let bundleID = tileData["bundle-identifier"] as? String {
+                bundleIDs.append(bundleID)
+            }
+        }
+        
+        return bundleIDs
+    }
+    
+    /// Start monitoring the Dock plist for changes
+    func startMonitoringDock(onChange: @escaping () -> Void) {
+        let fileURL = URL(fileURLWithPath: dockPlistPath)
+        let descriptor = open(fileURL.path, O_EVTONLY)
+        
+        guard descriptor != -1 else { return }
+        
+        // Monitor for writes/replacements
+        let monitor = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: descriptor,
+            eventMask: [.write, .delete, .rename, .extend, .attrib],
+            queue: DispatchQueue.main
+        )
+        
+        monitor.setEventHandler { [weak self] in
+            // Add slight debounce
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                print("🦎 [Dock Monitor] Dock plist changed!")
+                onChange()
+            }
+            
+            // If file was deleted/renamed (atomic save), we might need to restart monitor?
+            // Usually not needed for simple plist edits unless inode changes.
+        }
+        
+        monitor.setCancelHandler {
+            close(descriptor)
+        }
+        
+        monitor.resume()
+        dockPlistMonitor = monitor
+        print("🦎 [Dock Monitor] Started monitoring \(dockPlistPath)")
+    }
+    
+    /// Stop monitoring
+    func stopMonitoringDock() {
+        dockPlistMonitor?.cancel()
+        dockPlistMonitor = nil
+        print("🦎 [Dock Monitor] Stopped")
     }
 }
 

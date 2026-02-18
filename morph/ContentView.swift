@@ -198,6 +198,11 @@ struct ContentView: View {
                                     withAnimation {
                                         modelContext.delete(profile)
                                     }
+                                },
+                                onSync: {
+                                    Task {
+                                        await syncProfileFromDock(profile)
+                                    }
                                 }
                             )
                             .transition(.asymmetric(
@@ -591,6 +596,50 @@ struct ContentView: View {
                 .offset(x: 100, y: -50)
         }
         .ignoresSafeArea()
+    }
+    
+    // MARK: - Helper Functions
+    
+    /// Sync a specific profile with the current Dock layout
+    @MainActor
+    private func syncProfileFromDock(_ profile: DockProfile) async {
+        morphEngine.statusMessage = "🔄 Updating \(profile.name)..."
+        
+        // Restart Dock to flush pending changes to disk
+        morphEngine.dockManager.restartDock()
+        
+        // Wait for relaunch
+        try? await Task.sleep(for: .seconds(2.5))
+        
+        // Get current apps (Persisting Order)
+        let currentBundleIDs = morphEngine.dockManager.getCurrentPersistentApps()
+        
+        if !currentBundleIDs.isEmpty {
+            // Refresh installed apps list just in case
+            let installed = morphEngine.dockManager.getInstalledApps()
+            
+            var newApps: [DockAppEntry] = []
+            
+            for id in currentBundleIDs {
+                // Find matching app in installed list
+                if let app = installed.first(where: { $0.bundleIdentifier == id }) {
+                    newApps.append(app)
+                }
+            }
+            
+            // Update profile apps
+            withAnimation {
+                profile.apps = newApps
+            }
+            
+            // Save context explicitly just to be safe
+            try? modelContext.save()
+            
+            morphEngine.statusMessage = "✅ \(profile.name) updated!"
+            print("🦎 [Sync] Updated profile \(profile.name) with \(newApps.count) apps from Dock")
+        } else {
+            morphEngine.statusMessage = "⚠️ Could not read form Dock"
+        }
     }
     
     // MARK: - Actions

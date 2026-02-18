@@ -15,8 +15,10 @@ struct ProfileCardView: View {
     let onEditWifi: () -> Void
     let onEditSettings: () -> Void
     let onDelete: () -> Void
+    var onSync: (() -> Void)? = nil
     
     @State private var pulseActive = false
+    @State private var isSyncing = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -100,13 +102,56 @@ struct ProfileCardView: View {
             
             Spacer()
             
-            Button(action: onApply) {
-                Image(systemName: isActive ? "person.crop.circle.badge.checkmark" : "arrow.forward.circle.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(isActive ? .green : environmentColor)
+            if isActive {
+                HStack(alignment: .center, spacing: 12) {
+                    // Sync Button
+                    Button {
+                        isSyncing = true
+                        Task {
+                            onSync?()
+                            try? await Task.sleep(for: .seconds(1.5))
+                            isSyncing = false
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            if isSyncing {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .frame(width: 8, height: 8)
+                            } else {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                    .font(.system(size: 10))
+                            }
+                            Text(isSyncing ? "..." : "Sync")
+                                .font(.system(size: 10, weight: .semibold))
+                        }
+                        .foregroundStyle(.blue)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Color.blue.opacity(0.1)))
+                        .overlay(
+                            Capsule().stroke(Color.blue.opacity(0.3), lineWidth: 0.5)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isSyncing)
+                    .help("Update profile with current Dock layout")
+                    
+                    // Active Indicator (Static)
+                    Image(systemName: "person.crop.circle.badge.checkmark")
+                        .font(.system(size: 28))
+                        .foregroundStyle(.green)
+                        .opacity(0.8)
+                }
+            } else {
+                // Apply Button
+                Button(action: onApply) {
+                    Image(systemName: "arrow.forward.circle.fill")
+                        .font(.system(size: 28))
+                        .foregroundStyle(environmentColor)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            .disabled(isActive)
         }
     }
     
