@@ -20,6 +20,7 @@ struct ProfileEditorView: View {
     @State private var selectedApps: Set<String> = []
     @State private var installedApps: [DockAppEntry] = []
     @State private var searchQuery: String = ""
+    @State private var wifiSearchQuery: String = ""
     @State private var selectedTab: EditorTab = .apps
     
     enum EditorTab: String, CaseIterable {
@@ -266,6 +267,35 @@ struct ProfileEditorView: View {
                 .foregroundStyle(.tertiary)
                 .padding(.horizontal, 20)
             
+            // Search Input
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                
+                TextField("Search saved networks...", text: $wifiSearchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+                
+                if !wifiSearchQuery.isEmpty {
+                    Button {
+                        wifiSearchQuery = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(8)
+            .background {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(.quaternary.opacity(0.3))
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 4)
+            
             if knownNetworks.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle")
@@ -282,6 +312,12 @@ struct ProfileEditorView: View {
                         .fill(.quaternary.opacity(0.3))
                 }
                 .padding(.horizontal, 20)
+            } else if availableKnownNetworks.isEmpty && !wifiSearchQuery.isEmpty {
+                 Text("No networks match \"\(wifiSearchQuery)\"")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -295,9 +331,17 @@ struct ProfileEditorView: View {
         }
     }
     
-    /// Known networks not yet added to the profile
+    /// Known networks not yet added to the profile, optionally filtered by search
     private var availableKnownNetworks: [String] {
-        knownNetworks.filter { !profile.wifiNetworkNames.contains($0) }
+        let notAdded = knownNetworks.filter { !profile.wifiNetworkNames.contains($0) }
+        
+        if wifiSearchQuery.isEmpty {
+            return notAdded
+        }
+        
+        return notAdded.filter {
+            $0.localizedCaseInsensitiveContains(wifiSearchQuery)
+        }
     }
     
     private func knownNetworkChip(_ network: String) -> some View {
