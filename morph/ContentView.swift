@@ -384,6 +384,11 @@ struct ContentView: View {
             HStack(spacing: 12) {
                 // Icon
                 ZStack {
+                    // Invisible placeholder for max size
+                    Circle()
+                        .fill(Color.clear)
+                        .frame(width: 52, height: 52)
+                        
                     if isActive {
                         Circle()
                             .fill(color.opacity(0.2))

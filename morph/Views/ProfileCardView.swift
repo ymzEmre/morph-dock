@@ -62,6 +62,11 @@ struct ProfileCardView: View {
         HStack(spacing: 12) {
             // Environment Icon
             ZStack {
+                // Invisible placeholder for max size
+                Circle()
+                    .fill(Color.clear)
+                    .frame(width: 52, height: 52)
+                
                 if isActive {
                     Circle()
                         .fill(environmentColor.opacity(0.2))
