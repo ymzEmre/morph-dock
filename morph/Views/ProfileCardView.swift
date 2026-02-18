@@ -95,10 +95,6 @@ struct ProfileCardView: View {
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(isActive ? environmentColor : .primary)
                 }
-                
-                Text(profile.environment.description)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.secondary)
             }
             .onTapGesture {
                 onEditSettings()

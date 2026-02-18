@@ -34,15 +34,6 @@ enum NetworkEnvironment: String, Codable, CaseIterable, Identifiable {
         case .custom: return ["#9B59B6", "#8E44AD"]
         }
     }
-    
-    var description: String {
-        switch self {
-        case .office: return "Work-focused apps for productivity"
-        case .home: return "Entertainment & personal apps"
-        case .cafe: return "Minimal & distraction-free"
-        case .custom: return "Your custom configuration"
-        }
-    }
 }
 
 // MARK: - Dock App Entry
