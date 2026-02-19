@@ -133,28 +133,34 @@ struct ProfileCardView: View {
                         }
                     } label: {
                         if isSyncing {
-                            HStack(spacing: 4) {
+                            HStack(spacing: 8) {
                                 ProgressView()
                                     .controlSize(.small)
                                     .frame(width: 8, height: 8)
                                 Text("Syncing...")
                             }
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(environmentColor)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.blue.opacity(0.1)))
+                            .background(
+                            Capsule()
+                                .fill(environmentColor.opacity(0.12))
+                                .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
+                        )
                         } else {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.triangle.2.circlepath")
+                                .foregroundStyle(environmentColor)
                                 Text("Sync Dock")
+                                .foregroundStyle(.white)
                             }
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(environmentColor)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.blue.opacity(0.1)))
-                            .overlay(Capsule().stroke(Color.blue.opacity(0.3), lineWidth: 0.5))
+                            .background(Capsule().fill(environmentColor.opacity(0.12)))
+                            .overlay(Capsule().stroke(environmentColor.opacity(0.2), lineWidth: 0.5))
                         }
                     }
                     .buttonStyle(.plain)
