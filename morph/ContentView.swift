@@ -556,11 +556,20 @@ struct ContentView: View {
                     Button {
                         addNewProfile()
                     } label: {
-                        Label("New Profile", systemImage: "plus.circle.fill")
-                            .font(.system(size: 12, weight: .semibold))
+                        HStack(spacing: 4) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 12))
+                            Text("New Profile")
+                                .font(.system(size: 11, weight: .semibold))
+                        }
+                        .foregroundStyle(Color.accentColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.accentColor.opacity(0.1))
+                        .clipShape(Capsule())
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.purple)
+                    .buttonStyle(.plain)
+                    .help("Create new profile")
                 }
                 
                 ForEach(profiles) { profile in
