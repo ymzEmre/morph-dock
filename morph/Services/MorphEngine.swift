@@ -48,7 +48,7 @@ final class MorphEngine {
             self.currentMorphTask = Task { @MainActor in
                 // Wait for delay if configured
                 if self.morphDelay > 0 {
-                    self.statusMessage = "⏳ Waiting \(Int(self.morphDelay))s stability..."
+                    self.statusMessage = "Waiting \(Int(self.morphDelay))s stability..."
                     try? await Task.sleep(for: .seconds(self.morphDelay))
                 }
                 
@@ -93,12 +93,12 @@ final class MorphEngine {
     func handleNetworkChange(to ssid: String) async {
         guard !isMorphing else { return }
         
-        statusMessage = "🔍 Detected: \(ssid)"
+        statusMessage = "Detected: \(ssid)"
         
         if let profile = findMatchingProfile(for: ssid) {
             await applyProfile(profile)
         } else {
-            statusMessage = "📡 Connected to \(ssid) — No matching profile"
+            statusMessage = "Connected to \(ssid) — No matching profile"
         }
     }
     
@@ -125,7 +125,7 @@ final class MorphEngine {
         
         do {
             try await dockManager.applyProfile(profile)
-            statusMessage = "✨ \(profile.name) active!"
+            statusMessage = "\(profile.name) active!"
             
             // Add to history
             morphHistory.insert(MorphHistoryEntry(
@@ -142,7 +142,7 @@ final class MorphEngine {
             try? modelContext?.save()
             
         } catch {
-            statusMessage = "❌ Error: \(error.localizedDescription)"
+            statusMessage = "Error: \(error.localizedDescription)"
             // Revert active state on error? For now, keep it simple.
         }
 
@@ -156,7 +156,7 @@ final class MorphEngine {
         guard !isMorphing else { return }
         
         isMorphing = true
-        statusMessage = "🔄 Restoring original Dock..."
+        statusMessage = "Restoring original Dock..."
         
         // Deactivate all profiles
         if let context = modelContext {
@@ -173,11 +173,11 @@ final class MorphEngine {
             try await dockManager.restoreOriginalDock()
             currentProfileName = nil
             isOriginalState = true
-            statusMessage = "🏠 Original Dock restored!"
+            statusMessage = "Original Dock restored!"
             
             // Add to history
             morphHistory.insert(MorphHistoryEntry(
-                profileName: "↩ Original Dock",
+                profileName: "Original Dock",
                 networkName: wifiMonitor.currentSSID,
                 timestamp: Date()
             ), at: 0)
@@ -186,7 +186,7 @@ final class MorphEngine {
                 morphHistory = Array(morphHistory.prefix(20))
             }
         } catch {
-            statusMessage = "❌ Restore failed: \(error.localizedDescription)"
+            statusMessage = "Restore failed: \(error.localizedDescription)"
         }
         
         isMorphing = false
@@ -213,7 +213,7 @@ final class MorphEngine {
         if !isAnyProfileActive {
             if forceReload {
                 print("🦎 [Sync] Forcing Dock restart to flush changes...")
-                statusMessage = "🔄 Saving changes..."
+                statusMessage = "Saving changes..."
                 dockManager.restartDock()
                 // Wait for Dock to relaunch and flush to disk (crucial step!)
                 try? await Task.sleep(for: .seconds(2.5))
@@ -221,14 +221,14 @@ final class MorphEngine {
             
             print("🦎 [Sync] Backing up current dock as Default.")
             dockManager.saveOriginalBackup()
-            statusMessage = "✅ Default profile updated"
+            statusMessage = "Default profile updated"
             
             // Force UI update for timestamp
             dockManager.lastBackupDate = Date()
             isOriginalState = true
         } else {
             print("⚠️ [Sync] Cannot sync default profile because a custom profile is active.")
-            statusMessage = "⚠️ Cannot sync while custom profile is active"
+            statusMessage = "Cannot sync while custom profile is active"
         }
     }
     

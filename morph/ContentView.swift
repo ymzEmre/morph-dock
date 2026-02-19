@@ -678,7 +678,7 @@ struct ContentView: View {
     /// Sync a specific profile with the current Dock layout
     @MainActor
     private func syncProfileFromDock(_ profile: DockProfile) async {
-        morphEngine.statusMessage = "🔄 Updating \(profile.name)..."
+        morphEngine.statusMessage = "Updating \(profile.name)..."
         
         // Restart Dock to flush pending changes to disk
         morphEngine.dockManager.restartDock()
@@ -711,10 +711,10 @@ struct ContentView: View {
             // Save context explicitly just to be safe
             try? modelContext.save()
             
-            morphEngine.statusMessage = "✅ \(profile.name) updated!"
+            morphEngine.statusMessage = "\(profile.name) updated!"
             print("🦎 [Sync] Updated profile \(profile.name) with \(newApps.count) apps from Dock")
         } else {
-            morphEngine.statusMessage = "⚠️ Could not read form Dock"
+            morphEngine.statusMessage = "Could not read form Dock"
         }
     }
     
