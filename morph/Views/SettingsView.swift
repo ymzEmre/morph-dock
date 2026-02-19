@@ -71,10 +71,6 @@ struct SettingsView: View {
                 Text("Settings")
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
-                
-                Text("Customize how Dock Morph works")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
             }
             
             Spacer()

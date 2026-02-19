@@ -263,7 +263,7 @@ struct ContentView: View {
                             .stroke(activeEnvironmentColor(for: activeProfile).opacity(0.3), lineWidth: 0.5)
                     )
                 } else {
-                    Text("No profile active")
+                    Text("Default Dock")
                         .font(.system(size: 11, weight: .medium, design: .rounded))
                         .foregroundStyle(.tertiary)
                         .padding(.horizontal, 10)
@@ -412,7 +412,7 @@ struct ContentView: View {
                 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
-                        Text("Default Profile")
+                        Text("Default Dock")
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(isActive ? color : .primary)
                         
@@ -431,7 +431,7 @@ struct ContentView: View {
                         }
                     }
                     
-                    Text("Original macOS Dock configuration")
+                    Text("Default macOS Dock")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
