@@ -14,7 +14,7 @@ struct ProfileEditorView: View {
     let dockManager: DockManager
     let wifiMonitor: WiFiMonitor
     var initialTab: EditorTab = .apps
-    let onDismiss: (Bool) -> Void
+    let onDismiss: (Bool, Bool) -> Void // (saved, requiresDockUpdate)
     let onDelete: () -> Void
     
     @State private var showingDeleteConfirmation = false
@@ -23,6 +23,7 @@ struct ProfileEditorView: View {
     @State private var knownNetworks: [String] = []
     @State private var showingNetworkPicker = false
     @State private var selectedApps: Set<String> = []
+    @State private var initialAppIDs: Set<String> = [] // To track changes
     @State private var installedApps: [DockAppEntry] = []
     @State private var searchQuery: String = ""
     @State private var wifiSearchQuery: String = ""
@@ -94,6 +95,7 @@ struct ProfileEditorView: View {
             selectedTab = initialTab
             installedApps = dockManager.getInstalledApps()
             selectedApps = Set(profile.apps.map { $0.bundleIdentifier })
+            initialAppIDs = selectedApps
             knownNetworks = wifiMonitor.getKnownNetworks()
             
             // Start monitoring Dock plist changes
@@ -146,7 +148,7 @@ struct ProfileEditorView: View {
             
             Spacer()
             
-            Button(action: { onDismiss(false) }) {
+            Button(action: { onDismiss(false, false) }) {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 22))
                     .foregroundStyle(.secondary)
@@ -682,16 +684,13 @@ struct ProfileEditorView: View {
             Spacer()
             
             Button("Cancel") {
-                onDismiss(false)
+                onDismiss(false, false)
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
             
             Button("Save") {
-                // Save context
-                try? profile.modelContext?.save()
-                
-                onDismiss(true)
+                saveChanges()
             }
             .buttonStyle(.borderedProminent)
             .tint(profile.tintColor)
@@ -791,8 +790,24 @@ struct ProfileEditorView: View {
     private func saveChanges() {
         // Update apps from selected set
         let newApps = installedApps.filter { selectedApps.contains($0.bundleIdentifier) }
+        
+        // Check if apps actually changed (content or order? Order isn't tracked in set, but we reconstruct based on installed order filtered by set? No wait.)
+        // filtering installedApps relies on installedApps order.
+        // If we want to support reordering, we should use the profile.apps order.
+        // For now, let's just check if the Set of IDs changed.
+        // User wants to avoid restart if only metadata changed.
+        
+        // If we implement drag info later, we need to check order too.
+        // For now:
+        let appsChanged = (selectedApps != initialAppIDs)
+        
         profile.apps = newApps
         profile.updatedAt = Date()
+        
+        // Save context
+        try? profile.modelContext?.save()
+        
+        onDismiss(true, appsChanged)
     }
     
     private func getAppIcon(path: String) -> NSImage? {

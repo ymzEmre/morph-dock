@@ -59,13 +59,15 @@ struct ContentView: View {
                 dockManager: morphEngine.dockManager,
                 wifiMonitor: morphEngine.wifiMonitor,
                 initialTab: editingProfileInitialTab,
-                onDismiss: { saved in
+                onDismiss: { saved, requiresDockUpdate in
                     if saved {
                         if isNewProfile {
                             modelContext.insert(profile)
                             try? modelContext.save()
                         }
-                        if profile.isActive {
+                        
+                        // Check if we need to update the Dock
+                        if profile.isActive && requiresDockUpdate {
                             Task {
                                 await morphEngine.applyProfile(profile)
                             }
