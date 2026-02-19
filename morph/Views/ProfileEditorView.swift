@@ -451,12 +451,12 @@ struct ProfileEditorView: View {
             addKnownNetwork(network)
         } label: {
             HStack(spacing: 6) {
+                Image(systemName: "plus")
+                    .font(.system(size: 10, weight: .bold))
                 Image(systemName: isCurrent ? "wifi" : "wifi.circle")
                     .font(.system(size: 11, weight: .semibold))
                 Text(network)
                     .font(.system(size: 12, weight: .medium))
-                Image(systemName: "plus")
-                    .font(.system(size: 10, weight: .bold))
             }
             .foregroundStyle(isCurrent ? .white : environmentColor)
             .padding(.horizontal, 12)
