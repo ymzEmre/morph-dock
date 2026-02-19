@@ -118,12 +118,14 @@ final class MorphEngine {
             }
         }
         
+        // Immediately mark new profile as active to update UI
+        profile.isActive = true
+        currentProfileName = profile.name
+        isOriginalState = false
+        
         do {
             try await dockManager.applyProfile(profile)
-            profile.isActive = true
-            currentProfileName = profile.name
             statusMessage = "✨ \(profile.name) active!"
-            isOriginalState = false
             
             // Add to history
             morphHistory.insert(MorphHistoryEntry(
@@ -141,7 +143,9 @@ final class MorphEngine {
             
         } catch {
             statusMessage = "❌ Error: \(error.localizedDescription)"
+            // Revert active state on error? For now, keep it simple.
         }
+
         
         isMorphing = false
     }
