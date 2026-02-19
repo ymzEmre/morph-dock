@@ -412,28 +412,10 @@ struct ContentView: View {
                 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
-                        Text("Default Dock")
+                        Text("Default macOS Dock")
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(isActive ? color : .primary)
-                        
-                        if isActive {
-                            HStack(spacing: 4) {
-                                Circle()
-                                    .fill(.green)
-                                    .frame(width: 6, height: 6)
-                                Text("ACTIVE")
-                                    .font(.system(size: 9, weight: .bold))
-                            }
-                            .foregroundStyle(.green)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.green.opacity(0.15)))
-                        }
                     }
-                    
-                    Text("Default macOS Dock")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
                 }
                 
                 Spacer()
@@ -488,6 +470,9 @@ struct ContentView: View {
                 }
             }
             
+            Spacer()
+            Spacer()
+            
             // Capabilities (Fixed)
             HStack(spacing: 6) {
                 HStack(spacing: 5) {
@@ -509,7 +494,7 @@ struct ContentView: View {
             }
         }
         .padding(20)
-        .frame(height: 160)
+//        .frame(height: 160)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
             if !isActive {
