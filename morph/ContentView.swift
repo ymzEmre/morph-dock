@@ -80,7 +80,7 @@ struct ContentView: View {
                     editingProfileInitialTab = .apps
                 },
                 onDelete: {
-                    modelContext.delete(profile)
+                    deleteProfile(profile)
                     editingProfile = nil
                     editingProfileInitialTab = .apps
                 }
@@ -214,7 +214,7 @@ struct ContentView: View {
                                 },
                                 onDelete: {
                                     withAnimation {
-                                        modelContext.delete(profile)
+                                        deleteProfile(profile)
                                     }
                                 },
                                 onSync: {
@@ -617,7 +617,7 @@ struct ContentView: View {
                         },
                         onDelete: {
                             withAnimation {
-                                modelContext.delete(profile)
+                                deleteProfile(profile)
                             }
                         }
                     )
@@ -686,6 +686,15 @@ struct ContentView: View {
     }
     
     // MARK: - Helper Functions
+    
+    private func deleteProfile(_ profile: DockProfile) {
+        if profiles.count <= 1 {
+            Task {
+                await morphEngine.restoreOriginalDock()
+            }
+        }
+        modelContext.delete(profile)
+    }
     
     /// Sync a specific profile with the current Dock layout
     @MainActor
