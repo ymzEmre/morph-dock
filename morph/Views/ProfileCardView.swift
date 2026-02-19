@@ -23,10 +23,17 @@ struct ProfileCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             headerRow
-            wifiRow
-            appsRow
+            
+            Spacer()
+            
+            HStack(alignment: .bottom) {
+                wifiRow
+                Spacer()
+                appsRow
+            }
         }
         .padding(20)
+        .frame(height: 160)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
             if !isActive { onApply() }
@@ -230,9 +237,6 @@ struct ProfileCardView: View {
                     .padding(.leading, 12)
             }
             
-            Spacer()
-            
-
         }
     }
     

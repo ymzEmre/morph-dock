@@ -509,6 +509,7 @@ struct ContentView: View {
             }
         }
         .padding(20)
+        .frame(height: 160)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
             if !isActive {
