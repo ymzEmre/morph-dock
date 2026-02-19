@@ -18,6 +18,8 @@ struct ContentView: View {
     @State private var editingProfile: DockProfile?
     @State private var editingProfileInitialTab: ProfileEditorView.EditorTab = .apps
     @State private var isNewProfile = false
+    @State private var showingFirstProfileWarning = false
+    @State private var pendingNewProfile: DockProfile? = nil
     @State private var showingAddProfile = false
     @State private var showingHistory = false
     @State private var animateIn = false
@@ -650,6 +652,17 @@ struct ContentView: View {
                 .offset(x: 100, y: -50)
         }
         .ignoresSafeArea()
+        .alert("First Profile Creation", isPresented: $showingFirstProfileWarning) {
+            Button("Proceed & Backup Dock", role: .none) {
+                // User confirmed, now create the profile
+                createFirstProfile()
+            }
+            Button("Cancel", role: .cancel) {
+                pendingNewProfile = nil
+            }
+        } message: {
+            Text("Before creating your first profile, Morph will backup your current Dock layout as 'Default'.\n\nDon't forget to sync your Dock from the Dashboard later if you make changes outside of Morph.")
+        }
     }
     
     // MARK: - Helper Functions
@@ -697,16 +710,49 @@ struct ContentView: View {
         }
     }
     
-    // MARK: - Actions
+    /// Add a new empty profile
     private func addNewProfile() {
         let newProfile = DockProfile(
             name: "New Profile",
             environment: .custom,
             wifiNetworkNames: [],
-            apps: []
+            apps: [] // Ensure apps array is initialized
         )
+        
+        // If this is the absolute first profile, warn the user and backup current dock
+        if profiles.isEmpty {
+            pendingNewProfile = newProfile
+            showingFirstProfileWarning = true
+        } else {
+            // Normal creation
+            startEditingNewProfile(newProfile)
+        }
+    }
+    
+    /// Called after user confirms the warning
+    private func createFirstProfile() {
+        guard let profile = pendingNewProfile else { return }
+        
+        Task {
+            // 1. Force backup current dock state
+            // Restart dock to ensure everything is flushed? Ideally yes.
+            // But maybe too aggressive? Let's just save.
+            print("🦎 [First Profile] Backing up current dock state...")
+            morphEngine.dockManager.saveOriginalBackup()
+            morphEngine.dockManager.hasOriginalBackup = true // Ensure state is updated
+            
+            // 2. Now open editor
+            await MainActor.run {
+                startEditingNewProfile(profile)
+                pendingNewProfile = nil
+            }
+        }
+    }
+    
+    private func startEditingNewProfile(_ profile: DockProfile) {
         isNewProfile = true
-        editingProfile = newProfile
+        editingProfile = profile
+        editingProfileInitialTab = .apps
     }
 
 }
