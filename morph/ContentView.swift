@@ -163,23 +163,25 @@ struct ContentView: View {
                         Spacer()
                         
                         // Add Profile Button
-                        Button {
-                            addNewProfile()
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 12))
-                                Text("New Profile")
-                                    .font(.system(size: 11, weight: .semibold))
+                        if profiles.isEmpty {
+                            Button {
+                                addNewProfile()
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "plus.circle.fill")
+                                        .font(.system(size: 12))
+                                    Text("New Profile")
+                                        .font(.system(size: 11, weight: .semibold))
+                                }
+                                .foregroundStyle(Color.accentColor)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Color.accentColor.opacity(0.1))
+                                .clipShape(Capsule())
                             }
-                            .foregroundStyle(Color.accentColor)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Color.accentColor.opacity(0.1))
-                            .clipShape(Capsule())
+                            .buttonStyle(.plain)
+                            .help("Create new profile")
                         }
-                        .buttonStyle(.plain)
-                        .help("Create new profile")
                     }
                     
                     // List
