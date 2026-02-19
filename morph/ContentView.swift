@@ -463,9 +463,16 @@ struct ContentView: View {
                                 await morphEngine.syncDefaultProfile(forceReload: true)
                             }
                         } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "arrow.triangle.2.circlepath")
-                                Text("Sync Dock")
+                            HStack(spacing: 8) {
+                                if morphEngine.isMorphing {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                        .frame(width: 8, height: 8)
+                                    Text("Syncing...")
+                                } else {
+                                    Image(systemName: "arrow.triangle.2.circlepath")
+                                    Text("Sync Dock")
+                                }
                             }
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.secondary)
@@ -474,6 +481,7 @@ struct ContentView: View {
                             .background(Capsule().fill(.quaternary))
                         }
                         .buttonStyle(.plain)
+                        .disabled(morphEngine.isMorphing)
                         .help("Update default profile with current dock layout")
                         
                         // Active Indicator (Static)

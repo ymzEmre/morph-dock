@@ -200,6 +200,9 @@ final class MorphEngine {
     func syncDefaultProfile(forceReload: Bool = false) async {
         guard let context = modelContext else { return }
         
+        isMorphing = true
+        defer { isMorphing = false }
+        
         // 1. Check if any custom profile is active
         let descriptor = FetchDescriptor<DockProfile>()
         guard let profiles = try? context.fetch(descriptor) else { return }
