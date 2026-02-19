@@ -189,27 +189,30 @@ struct ProfileCardView: View {
     @ViewBuilder
     private var wifiRow: some View {
         if !profile.wifiNetworkNames.isEmpty {
-            HStack(spacing: 6) {
-                ForEach(profile.wifiNetworkNames, id: \.self) { network in
-                    HStack(spacing: 5) {
-                        Image(systemName: "wifi")
-                            .font(.system(size: 9, weight: .bold))
-                        Text(network)
-                            .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    }
-                    .foregroundStyle(environmentColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule()
-                            .fill(environmentColor.opacity(0.12))
-                            .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
-                    )
-                    .onTapGesture {
-                        onEditWifi()
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(profile.wifiNetworkNames, id: \.self) { network in
+                        HStack(spacing: 5) {
+                            Image(systemName: "wifi")
+                                .font(.system(size: 9, weight: .bold))
+                            Text(network)
+                                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        }
+                        .foregroundStyle(environmentColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule()
+                                .fill(environmentColor.opacity(0.12))
+                                .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
+                        )
+                        .onTapGesture {
+                            onEditWifi()
+                        }
                     }
                 }
             }
+            .frame(maxWidth: 300)
         } else {
             HStack(spacing: 5) {
                 Image(systemName: "globe")
