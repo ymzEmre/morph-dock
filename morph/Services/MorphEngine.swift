@@ -231,20 +231,21 @@ final class MorphEngine {
     
     /// Create default profiles if none exist
     func createDefaultProfilesIfNeeded() {
-        guard let context = modelContext else { return }
-        
-        let descriptor = FetchDescriptor<DockProfile>()
-        guard let existing = try? context.fetch(descriptor), existing.isEmpty else { return }
-        
-        let officeProfile = DockProfile.officePreset()
-        let homeProfile = DockProfile.homePreset()
-        let cafeProfile = DockProfile.cafePreset()
-        
-        context.insert(officeProfile)
-        context.insert(homeProfile)
-        context.insert(cafeProfile)
-        
-        try? context.save()
+        // Disabled: User requested no default profiles on launch
+        // guard let context = modelContext else { return }
+        // 
+        // let descriptor = FetchDescriptor<DockProfile>()
+        // guard let existing = try? context.fetch(descriptor), existing.isEmpty else { return }
+        // 
+        // let officeProfile = DockProfile.officePreset()
+        // let homeProfile = DockProfile.homePreset()
+        // let cafeProfile = DockProfile.cafePreset()
+        // 
+        // context.insert(officeProfile)
+        // context.insert(homeProfile)
+        // context.insert(cafeProfile)
+        // 
+        // try? context.save()
     }
     
     /// Synchronous restore for app termination
