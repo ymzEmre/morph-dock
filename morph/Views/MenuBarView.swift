@@ -69,7 +69,7 @@ struct MenuBarView: View {
                         HStack(spacing: 8) {
                             Image(systemName: profile.environment.icon)
                                 .font(.system(size: 13))
-                                .foregroundStyle(profile.isActive ? .green : .secondary)
+                                .foregroundStyle(profile.isActive ? profile.tintColor : .secondary)
                                 .frame(width: 20)
                             
                             Text(profile.name)
@@ -80,7 +80,7 @@ struct MenuBarView: View {
                             if profile.isActive {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(.green)
+                                    .foregroundStyle(profile.tintColor)
                             }
                             
                             Text("\(profile.apps.count) apps")

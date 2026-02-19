@@ -184,7 +184,7 @@ struct ContentView: View {
                                     editingProfile = profile
                                 },
                                 onEditSettings: {
-                                    editingProfileInitialTab = .settings
+                                    editingProfileInitialTab = .profile
                                     editingProfile = profile
                                 },
                                 onDelete: {
@@ -259,8 +259,8 @@ struct ContentView: View {
                     .padding(.vertical, 6)
                     .background(
                         Capsule()
-                            .fill(activeEnvironmentColor(for: activeProfile).opacity(0.15))
-                            .stroke(activeEnvironmentColor(for: activeProfile).opacity(0.3), lineWidth: 0.5)
+                            .fill(activeProfile.tintColor.opacity(0.15))
+                            .stroke(activeProfile.tintColor.opacity(0.3), lineWidth: 0.5)
                     )
                 } else {
                     Text("Default Dock")
@@ -560,7 +560,7 @@ struct ContentView: View {
                             editingProfile = profile
                         },
                         onEditSettings: {
-                            editingProfileInitialTab = .settings
+                            editingProfileInitialTab = .profile
                             editingProfile = profile
                         },
                         onDelete: {
@@ -678,15 +678,7 @@ struct ContentView: View {
         isNewProfile = true
         editingProfile = newProfile
     }
-    
-    private func activeEnvironmentColor(for profile: DockProfile) -> Color {
-        switch profile.environment {
-        case .office: return Color(hue: 0.6, saturation: 0.65, brightness: 0.85)
-        case .home: return Color(hue: 0.08, saturation: 0.7, brightness: 0.9)
-        case .cafe: return Color(hue: 0.35, saturation: 0.6, brightness: 0.75)
-        case .custom: return Color(hue: 0.78, saturation: 0.6, brightness: 0.75)
-        }
-    }
+
 }
 
 #Preview {

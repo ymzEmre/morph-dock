@@ -33,7 +33,7 @@ struct ProfileEditorView: View {
     enum EditorTab: String, CaseIterable {
         case apps = "Apps"
         case wifi = "Networks"
-        case settings = "Settings"
+        case profile = "Profile"
     }
     
     var filteredApps: [DockAppEntry] {
@@ -76,7 +76,7 @@ struct ProfileEditorView: View {
                     appsSection
                 case .wifi:
                     wifiSection
-                case .settings:
+                case .profile:
                     settingsSection
                 }
             }
@@ -127,7 +127,7 @@ struct ProfileEditorView: View {
         HStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(environmentColor.gradient)
+                    .fill(profile.tintColor.gradient)
                     .frame(width: 36, height: 36)
                 
                 Image(systemName: profile.environment.icon)
@@ -315,10 +315,10 @@ struct ProfileEditorView: View {
             .frame(width: 70, height: 64)
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isSelected ? environmentColor.opacity(0.15) : .clear)
+                    .fill(isSelected ? profile.tintColor.opacity(0.15) : .clear)
                     .overlay {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(isSelected ? environmentColor.opacity(0.4) : Color.clear, lineWidth: 1)
+                            .stroke(isSelected ? profile.tintColor.opacity(0.4) : Color.clear, lineWidth: 1)
                     }
             }
             .overlay(alignment: .topTrailing) {
@@ -458,17 +458,17 @@ struct ProfileEditorView: View {
                 Text(network)
                     .font(.system(size: 12, weight: .medium))
             }
-            .foregroundStyle(isCurrent ? .white : environmentColor)
+            .foregroundStyle(isCurrent ? .white : profile.tintColor)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background {
                 ZStack {
                     if isCurrent {
-                        Capsule().fill(environmentColor.gradient)
+                        Capsule().fill(profile.tintColor.gradient)
                     } else {
-                        Capsule().fill(environmentColor.opacity(0.1))
+                        Capsule().fill(profile.tintColor.opacity(0.1))
                     }
-                    Capsule().stroke(environmentColor.opacity(0.25), lineWidth: 0.5)
+                    Capsule().stroke(profile.tintColor.opacity(0.25), lineWidth: 0.5)
                 }
             }
         }
@@ -485,7 +485,7 @@ struct ProfileEditorView: View {
             HStack(spacing: 8) {
                 Image(systemName: "character.cursor.ibeam")
                     .font(.system(size: 14))
-                    .foregroundStyle(environmentColor)
+                    .foregroundStyle(profile.tintColor)
                 
                 TextField("Enter Wi-Fi network name (SSID)", text: $newWifiName)
                     .textFieldStyle(.plain)
@@ -495,7 +495,7 @@ struct ProfileEditorView: View {
                 Button(action: addWifiNetwork) {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: 18))
-                        .foregroundStyle(environmentColor)
+                        .foregroundStyle(profile.tintColor)
                 }
                 .buttonStyle(.plain)
                 .disabled(newWifiName.isEmpty)
@@ -532,7 +532,7 @@ struct ProfileEditorView: View {
         HStack {
             Image(systemName: "wifi")
                 .font(.system(size: 13))
-                .foregroundStyle(environmentColor)
+                .foregroundStyle(profile.tintColor)
             
             Text(network)
                 .font(.system(size: 13, weight: .medium, design: .monospaced))
@@ -560,7 +560,7 @@ struct ProfileEditorView: View {
         .padding(10)
         .background {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(environmentColor.opacity(0.06))
+                .fill(profile.tintColor.opacity(0.06))
         }
     }
     
@@ -600,22 +600,37 @@ struct ProfileEditorView: View {
             }
             .padding(.horizontal, 20)
             
-            // Environment Type
+            // Profile Color
             VStack(alignment: .leading, spacing: 6) {
-                Text("Environment Type")
+                Text("Profile Color")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
                 
-                Picker("", selection: Binding(
-                    get: { profile.environment },
-                    set: { profile.environment = $0 }
-                )) {
-                    ForEach(NetworkEnvironment.allCases) { env in
-                        Label(env.rawValue, systemImage: env.icon)
-                            .tag(env)
+                HStack(spacing: 12) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(displayColors, id: \.self) { color in
+                                Circle()
+                                    .fill(color.gradient)
+                                    .frame(width: 24, height: 24)
+                                    .overlay {
+                                        if isSameColor(color, profile.tintColor) {
+                                            Circle()
+                                                .strokeBorder(Color.white, lineWidth: 2)
+                                                .shadow(radius: 1)
+                                        }
+                                    }
+                                    .onTapGesture {
+                                        withAnimation {
+                                            profile.tintColor = color
+                                        }
+                                    }
+                            }
+                        }
                     }
                 }
-                .pickerStyle(.segmented)
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.05)))
             }
             .padding(.horizontal, 20)
             
@@ -679,20 +694,19 @@ struct ProfileEditorView: View {
                 onDismiss(true)
             }
             .buttonStyle(.borderedProminent)
-            .tint(environmentColor)
+            .tint(profile.tintColor)
         }
         .padding(20)
     }
     
     // MARK: - Helpers
     
-    private var environmentColor: Color {
-        switch profile.environment {
-        case .office: return Color(hue: 0.6, saturation: 0.65, brightness: 0.85)
-        case .home: return Color(hue: 0.08, saturation: 0.7, brightness: 0.9)
-        case .cafe: return Color(hue: 0.35, saturation: 0.6, brightness: 0.75)
-        case .custom: return Color(hue: 0.78, saturation: 0.6, brightness: 0.75)
-        }
+    private let displayColors: [Color] = [
+        .purple, .blue, .cyan, .green, .mint, .orange, .yellow, .red, .pink, .indigo, .brown, .gray
+    ]
+    
+    private func isSameColor(_ c1: Color, _ c2: Color) -> Bool {
+        c1.toHex() == c2.toHex()
     }
     
     private func toggleApp(_ app: DockAppEntry) {

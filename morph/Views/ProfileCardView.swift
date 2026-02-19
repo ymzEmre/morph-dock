@@ -79,7 +79,7 @@ struct ProfileCardView: View {
                 
                 if isActive {
                     Circle()
-                        .fill(environmentColor.opacity(0.2))
+                        .fill(profile.tintColor.opacity(0.2))
                         .frame(width: 52, height: 52)
                         .scaleEffect(pulseActive ? 1.15 : 1.0)
                         .opacity(pulseActive ? 0 : 0.6)
@@ -90,7 +90,7 @@ struct ProfileCardView: View {
                 Circle()
                     .fill(environmentGradient)
                     .frame(width: 44, height: 44)
-                    .shadow(color: environmentColor.opacity(isActive ? 0.6 : 0.3), radius: isActive ? 16 : 4, y: 2)
+                    .shadow(color: profile.tintColor.opacity(isActive ? 0.6 : 0.3), radius: isActive ? 16 : 4, y: 2)
                 
                 Image(systemName: profile.environment.icon)
                     .font(.system(size: 20, weight: .semibold))
@@ -101,7 +101,7 @@ struct ProfileCardView: View {
                 HStack(spacing: 8) {
                     Text(profile.name)
                         .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundStyle(isActive ? environmentColor : .primary)
+                        .foregroundStyle(isActive ? profile.tintColor : .primary)
                 }
             }
             .onTapGesture {
@@ -141,27 +141,27 @@ struct ProfileCardView: View {
                                 Text("Syncing...")
                             }
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(environmentColor)
+                            .foregroundStyle(profile.tintColor)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(
                             Capsule()
-                                .fill(environmentColor.opacity(0.12))
-                                .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
+                                .fill(profile.tintColor.opacity(0.12))
+                                .stroke(profile.tintColor.opacity(0.2), lineWidth: 0.5)
                         )
                         } else {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.triangle.2.circlepath")
-                                .foregroundStyle(environmentColor)
+                                .foregroundStyle(profile.tintColor)
                                 Text("Sync Dock")
                                 .foregroundStyle(.white)
                             }
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(environmentColor)
+                            .foregroundStyle(profile.tintColor)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Capsule().fill(environmentColor.opacity(0.12)))
-                            .overlay(Capsule().stroke(environmentColor.opacity(0.2), lineWidth: 0.5))
+                            .background(Capsule().fill(profile.tintColor.opacity(0.12)))
+                            .overlay(Capsule().stroke(profile.tintColor.opacity(0.2), lineWidth: 0.5))
                         }
                     }
                     .buttonStyle(.plain)
@@ -171,7 +171,7 @@ struct ProfileCardView: View {
                     // Active Indicator (Static)
                     Image(systemName: "person.crop.circle.badge.checkmark")
                         .font(.system(size: 28))
-                        .foregroundStyle(environmentColor)
+                        .foregroundStyle(profile.tintColor)
                         .opacity(0.8)
                         .opacity(0.8)
                 }
@@ -181,9 +181,9 @@ struct ProfileCardView: View {
                 Button(action: onApply) {
                     Image(systemName: "arrow.turn.down.right")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(environmentColor)
+                        .foregroundStyle(profile.tintColor)
                         .frame(width: 32, height: 32)
-                        .background(Circle().fill(environmentColor.opacity(0.2)))
+                        .background(Circle().fill(profile.tintColor.opacity(0.2)))
                 }
                 .buttonStyle(.plain)
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
@@ -204,13 +204,13 @@ struct ProfileCardView: View {
                             Text(network)
                                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                         }
-                        .foregroundStyle(environmentColor)
+                        .foregroundStyle(profile.tintColor)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(
                             Capsule()
-                                .fill(environmentColor.opacity(0.12))
-                                .stroke(environmentColor.opacity(0.2), lineWidth: 0.5)
+                                .fill(profile.tintColor.opacity(0.12))
+                                .stroke(profile.tintColor.opacity(0.2), lineWidth: 0.5)
                         )
                         .onTapGesture {
                             onEditWifi()
@@ -263,33 +263,24 @@ struct ProfileCardView: View {
             
             if isActive {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(environmentColor.opacity(0.08))
+                    .fill(profile.tintColor.opacity(0.08))
                     .transition(.opacity)
             }
         }
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(
-                    isActive ? environmentColor.opacity(0.5) : Color.white.opacity(0.1),
+                    isActive ? profile.tintColor.opacity(0.5) : Color.white.opacity(0.1),
                     lineWidth: isActive ? 2 : 0.5
                 )
         }
-        .shadow(color: isActive ? environmentColor.opacity(0.25) : .black.opacity(0.08), radius: isActive ? 24 : 10, y: 4)
+        .shadow(color: isActive ? profile.tintColor.opacity(0.25) : .black.opacity(0.08), radius: isActive ? 24 : 10, y: 4)
     }
     
-    
-    private var environmentColor: Color {
-        switch profile.environment {
-        case .office: return Color(hue: 0.6, saturation: 0.65, brightness: 0.85)
-        case .home: return Color(hue: 0.08, saturation: 0.7, brightness: 0.9)
-        case .cafe: return Color(hue: 0.35, saturation: 0.6, brightness: 0.75)
-        case .custom: return Color(hue: 0.78, saturation: 0.6, brightness: 0.75)
-        }
-    }
     
     private var environmentGradient: LinearGradient {
         LinearGradient(
-            colors: [environmentColor, environmentColor.opacity(0.7)],
+            colors: [profile.tintColor, profile.tintColor.opacity(0.7)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )

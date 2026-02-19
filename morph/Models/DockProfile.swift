@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import SwiftUI
 
 // MARK: - Network Environment Type
 enum NetworkEnvironment: String, Codable, CaseIterable, Identifiable {
@@ -57,6 +58,7 @@ struct DockAppEntry: Codable, Identifiable, Hashable, Equatable {
 final class DockProfile {
     var name: String
     var environmentRaw: String
+    var tintColorHex: String = "AF52DE" // Default Purple
     var wifiNetworkNames: [String]
     var appsData: Data?
     var isActive: Bool
@@ -69,6 +71,12 @@ final class DockProfile {
         set { environmentRaw = newValue.rawValue }
     }
     
+    @Transient
+    var tintColor: Color {
+        get { Color(hex: tintColorHex) }
+        set { tintColorHex = newValue.toHex() ?? "AF52DE" }
+    }
+    
     var apps: [DockAppEntry] {
         get {
             guard let data = appsData else { return [] }
@@ -79,9 +87,22 @@ final class DockProfile {
         }
     }
     
-    init(name: String, environment: NetworkEnvironment, wifiNetworkNames: [String], apps: [DockAppEntry]) {
+    init(name: String, environment: NetworkEnvironment, tintColorHex: String? = nil, wifiNetworkNames: [String], apps: [DockAppEntry]) {
         self.name = name
         self.environmentRaw = environment.rawValue
+        
+        // Auto-assign default color based on environment if not provided
+        if let hex = tintColorHex {
+            self.tintColorHex = hex
+        } else {
+             switch environment {
+             case .office: self.tintColorHex = "4A90D9" // Blue
+             case .home: self.tintColorHex = "E8834A" // Orange
+             case .cafe: self.tintColorHex = "7BC67E" // Green
+             case .custom: self.tintColorHex = "AF52DE" // Purple
+             }
+        }
+        
         self.wifiNetworkNames = wifiNetworkNames
         self.appsData = try? JSONEncoder().encode(apps)
         self.isActive = false
@@ -148,5 +169,54 @@ extension DockProfile {
             wifiNetworkNames: wifiNames,
             apps: [.safari, .notes, .finder]
         )
+    }
+    }
+
+
+// MARK: - Color Extension for Hex
+extension Color {
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let a, r, g, b: UInt64
+        switch hex.count {
+        case 3: // RGB (12-bit)
+            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
+        case 6: // RGB (24-bit)
+            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
+        case 8: // ARGB (32-bit)
+            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
+        default:
+            (a, r, g, b) = (255, 0, 0, 0)
+        }
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue: Double(b) / 255,
+            opacity: Double(a) / 255
+        )
+    }
+    
+    func toHex() -> String? {
+        let uic = NSColor(self)
+        guard let components = uic.cgColor.components, components.count >= 3 else {
+            return nil
+        }
+        let r = Float(components[0])
+        let g = Float(components[1])
+        let b = Float(components[2])
+        var a = Float(1.0)
+        
+        if components.count >= 4 {
+            a = Float(components[3])
+        }
+        
+        if a != 1.0 {
+            return String(format: "%02lX%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255), lroundf(a * 255))
+        } else {
+            return String(format: "%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255))
+        }
     }
 }
