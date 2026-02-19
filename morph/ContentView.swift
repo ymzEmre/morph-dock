@@ -96,15 +96,25 @@ struct ContentView: View {
             
             Section("Quick Actions") {
                 // Auto-morph toggle
-                Toggle(isOn: Binding(
-                    get: { morphEngine.isAutoMorphEnabled },
-                    set: { morphEngine.isAutoMorphEnabled = $0 }
-                )) {
-                    Label("Auto-Morph", systemImage: "wand.and.stars")
-                        .font(.system(size: 12))
+                HStack {
+                    Image(systemName: "wand.and.stars")
+                    
+                    Text("Auto-Morph")
+                        .fixedSize(horizontal: true, vertical: false)
+                    
+                    Spacer()
+                    
+                    Toggle("", isOn: Binding(
+                        get: { morphEngine.isAutoMorphEnabled },
+                        set: { morphEngine.isAutoMorphEnabled = $0 }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .tint(.purple)
+                    .scaleEffect(0.8)
+                    
+                    HelpTooltip(text: "Automatically switch Dock profiles when Wi-Fi changes")
                 }
-                .toggleStyle(.switch)
-                .tint(.purple)
             }
         }
         .listStyle(.sidebar)

@@ -230,7 +230,8 @@ struct SettingsView: View {
         title: String,
         subtitle: String,
         isOn: Binding<Bool>,
-        showWarning: Bool = false
+        showWarning: Bool = false,
+        tooltip: String? = nil
     ) -> some View {
         HStack(spacing: 14) {
             ZStack {
@@ -244,9 +245,15 @@ struct SettingsView: View {
             }
             
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
+                HStack(spacing: 4) {
+                    Text(title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    
+                    if let tooltip {
+                        HelpTooltip(text: tooltip)
+                    }
+                }
                 
                 Text(subtitle)
                     .font(.system(size: 11, weight: .medium))
@@ -308,9 +315,12 @@ struct SettingsView: View {
             }
             
             VStack(alignment: .leading, spacing: 2) {
-                Text("When App Quits")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
+                HStack(spacing: 4) {
+                    Text("When App Quits")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    HelpTooltip(text: "Choose if the Dock should revert or stay as-is when quitting")
+                }
                 
                 Text("Choose Dock behavior on exit")
                     .font(.system(size: 11, weight: .medium))
@@ -347,9 +357,12 @@ struct SettingsView: View {
             }
             
             VStack(alignment: .leading, spacing: 2) {
-                Text("Morph Delay")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
+                HStack(spacing: 4) {
+                    Text("Morph Delay")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    HelpTooltip(text: "Wait time before switching profiles (prevents rapid toggling)")
+                }
                 
                 Text("Wait for network stability")
                     .font(.system(size: 11, weight: .medium))
