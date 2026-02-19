@@ -43,6 +43,7 @@ struct ProfileCardView: View {
         .background {
             cardBackground
         }
+        .animation(.easeInOut(duration: 0.35), value: isActive) // Smooth fade transition for selection
         .onAppear {
             if isActive { pulseActive = true }
         }
@@ -83,6 +84,7 @@ struct ProfileCardView: View {
                         .scaleEffect(pulseActive ? 1.15 : 1.0)
                         .opacity(pulseActive ? 0 : 0.6)
                         .animation(.easeInOut(duration: 2).repeatForever(autoreverses: false), value: pulseActive)
+                        .transition(.scale.combined(with: .opacity))
                 }
                 
                 Circle()
@@ -171,7 +173,9 @@ struct ProfileCardView: View {
                         .font(.system(size: 28))
                         .foregroundStyle(environmentColor)
                         .opacity(0.8)
+                        .opacity(0.8)
                 }
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
             } else {
                 // Apply Button
                 Button(action: onApply) {
@@ -182,6 +186,7 @@ struct ProfileCardView: View {
                         .background(Circle().fill(environmentColor.opacity(0.2)))
                 }
                 .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
         }
     }
@@ -259,6 +264,7 @@ struct ProfileCardView: View {
             if isActive {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(environmentColor.opacity(0.08))
+                    .transition(.opacity)
             }
         }
         .overlay {

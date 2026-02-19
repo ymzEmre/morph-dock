@@ -398,6 +398,7 @@ struct ContentView: View {
                         Circle()
                             .fill(color.opacity(0.2))
                             .frame(width: 52, height: 52)
+                        .transition(.scale.combined(with: .opacity))
                     }
                     
                     Circle()
@@ -421,41 +422,44 @@ struct ContentView: View {
                 Spacer()
                 
                 if isActive {
-                    // Sync Date
-                    if let lastBackup = morphEngine.dockManager.lastBackupDate {
-                        HStack(spacing: 4) {
-                            Image(systemName: "clock")
-                                .font(.system(size: 9))
-                            Text("\(lastBackup.formatted(date: .abbreviated, time: .shortened))")
-                                .font(.system(size: 9, weight: .medium))
+                    HStack(spacing: 12) {
+                        // Sync Date
+                        if let lastBackup = morphEngine.dockManager.lastBackupDate {
+                            HStack(spacing: 4) {
+                                Image(systemName: "clock")
+                                    .font(.system(size: 9))
+                                Text("\(lastBackup.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.system(size: 9, weight: .medium))
+                            }
+                            .foregroundStyle(.secondary)
                         }
-                        .foregroundStyle(.secondary)
+                        
+                        // Sync Button (Only when active)
+                        Button {
+                            Task {
+                                await morphEngine.syncDefaultProfile(forceReload: true)
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                Text("Sync Dock")
+                            }
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(.quaternary))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Update default profile with current dock layout")
+                        
+                        // Active Indicator (Static)
+                        Image(systemName: "person.crop.circle.badge.checkmark")
+                            .font(.system(size: 28))
+                            .foregroundStyle(color)
+                            .opacity(0.8)
                     }
-                    
-                    // Sync Button (Only when active)
-                    Button {
-                        Task {
-                            await morphEngine.syncDefaultProfile(forceReload: true)
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                            Text("Sync Dock")
-                        }
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(.quaternary))
-                    }
-                    .buttonStyle(.plain)
-                    .help("Update default profile with current dock layout")
-                    
-                    // Active Indicator (Static)
-                    Image(systemName: "person.crop.circle.badge.checkmark")
-                        .font(.system(size: 28))
-                        .foregroundStyle(color)
-                        .opacity(0.8)
+                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else {
                     Button {
                         Task {
@@ -469,6 +473,7 @@ struct ContentView: View {
                             .background(Circle().fill(color))
                     }
                     .buttonStyle(.plain)
+                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
             }
             
@@ -514,6 +519,7 @@ struct ContentView: View {
                         .stroke(isActive ? color : .clear, lineWidth: isActive ? 2 : 0)
                 }
         }
+        .animation(.easeInOut(duration: 0.35), value: isActive)
     }
     
     // MARK: - Profiles List View

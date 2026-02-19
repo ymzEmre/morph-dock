@@ -32,7 +32,7 @@ struct ProfileEditorView: View {
     
     enum EditorTab: String, CaseIterable {
         case apps = "Apps"
-        case wifi = "Wi-Fi Networks"
+        case wifi = "Networks"
         case settings = "Settings"
     }
     
