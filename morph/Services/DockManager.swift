@@ -164,10 +164,14 @@ final class DockManager {
     }
     
     /// Restart the Dock to apply changes or flush state
-    func restartDock() {
+    func restartDock(force: Bool = true) {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
-        process.arguments = ["Dock"]
+        if force {
+            process.arguments = ["-KILL", "Dock"]
+        } else {
+            process.arguments = ["Dock"]
+        }
         process.standardError = Pipe()
         process.standardOutput = Pipe()
         

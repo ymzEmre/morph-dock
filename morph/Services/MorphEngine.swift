@@ -214,7 +214,7 @@ final class MorphEngine {
             if forceReload {
                 print("🦎 [Sync] Forcing Dock restart to flush changes...")
                 statusMessage = "Saving changes..."
-                dockManager.restartDock()
+                dockManager.restartDock(force: false)
                 // Wait for Dock to relaunch and flush to disk (crucial step!)
                 try? await Task.sleep(for: .seconds(2.5))
             }
