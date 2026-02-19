@@ -462,9 +462,11 @@ struct ContentView: View {
                             await morphEngine.restoreOriginalDock()
                         }
                     } label: {
-                        Image(systemName: "arrow.forward.circle.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(color)
+                        Image(systemName: "arrow.turn.down.right")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Circle().fill(color))
                     }
                     .buttonStyle(.plain)
                 }

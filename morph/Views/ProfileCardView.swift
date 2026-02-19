@@ -175,9 +175,11 @@ struct ProfileCardView: View {
             } else {
                 // Apply Button
                 Button(action: onApply) {
-                    Image(systemName: "arrow.forward.circle.fill")
-                        .font(.system(size: 28))
+                    Image(systemName: "arrow.turn.down.right")
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(environmentColor)
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(environmentColor.opacity(0.2)))
                 }
                 .buttonStyle(.plain)
             }
