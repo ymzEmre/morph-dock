@@ -248,7 +248,14 @@ struct ProfileCardView: View {
             if profile.apps.count > 8 {
                 Text("+\(profile.apps.count - 8)")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(profile.tintColor)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(profile.tintColor.opacity(0.12))
+                            .stroke(profile.tintColor.opacity(0.2), lineWidth: 0.5)
+                    )
                     .padding(.leading, 12)
             }
             
