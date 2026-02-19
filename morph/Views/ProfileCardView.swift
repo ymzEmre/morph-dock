@@ -223,7 +223,7 @@ struct ProfileCardView: View {
             HStack(spacing: 5) {
                 Image(systemName: "globe")
                     .font(.system(size: 9, weight: .bold))
-                Text("Any network (fallback)")
+                Text("No associated Wi-Fi networks")
                     .font(.system(size: 11, weight: .medium))
             }
             .foregroundStyle(.secondary)
