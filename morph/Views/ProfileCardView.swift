@@ -21,7 +21,7 @@ struct ProfileCardView: View {
     @State private var isSyncing = false
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 6) {
             headerRow
             
             Spacer()
@@ -33,7 +33,6 @@ struct ProfileCardView: View {
             }
         }
         .padding(20)
-        .frame(height: 160)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
             if !isActive { onApply() }

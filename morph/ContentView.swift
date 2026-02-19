@@ -384,7 +384,7 @@ struct ContentView: View {
         let isActive = profiles.allSatisfy { !$0.isActive }
         let color = Color.gray
         
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 6) {
             // Header
             HStack(spacing: 12) {
                 // Icon
