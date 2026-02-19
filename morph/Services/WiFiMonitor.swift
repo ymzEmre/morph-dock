@@ -20,6 +20,7 @@ final class WiFiMonitor: NSObject {
     // MARK: - Properties
     var currentSSID: String = "Scanning..."
     var isConnected: Bool = false
+    var isScanning: Bool = false
     var signalStrength: Int = 0
     var bssid: String?
     var locationAuthStatus: String = "Not Determined"
@@ -62,12 +63,12 @@ final class WiFiMonitor: NSObject {
         case .authorizedAlways:
             locationAuthStatus = "Authorized"
             locationAuthorized = true
-            updateCurrentNetwork()
+            _updateCurrentNetworkSync()
             
         case .authorized:
             locationAuthStatus = "Authorized"
             locationAuthorized = true
-            updateCurrentNetwork()
+            _updateCurrentNetworkSync()
             
         case .denied:
             locationAuthStatus = "Denied"
@@ -119,17 +120,37 @@ final class WiFiMonitor: NSObject {
     
     // MARK: - Network Detection
     
-    func updateCurrentNetwork() {
+    /// Trigger a manual update (async for UI)
+    func updateCurrentNetwork() async {
+        isScanning = true
+        // Fake a small delay so user sees spinner
+        try? await Task.sleep(for: .seconds(1.0))
+        
         // 1. Try CoreWLAN (most reliable when Location Services authorized)
         if let ssid = getSSIDViaCoreWLAN() {
             currentSSID = ssid
             isConnected = true
             updateSignalStrength()
             print("🦎 [WiFi] CoreWLAN detected: \(ssid)")
+            isScanning = false
             return
         }
         
         // 2. Fallback to shell command
+        updateViaShellFallback()
+        isScanning = false
+    }
+    
+    // Internal synchronous update
+    func _updateCurrentNetworkSync() {
+        // 1. Try CoreWLAN
+        if let ssid = getSSIDViaCoreWLAN() {
+            currentSSID = ssid
+            isConnected = true
+            updateSignalStrength()
+            return
+        }
+        // 2. Fallback
         updateViaShellFallback()
     }
     

@@ -353,11 +353,20 @@ struct ContentView: View {
                 
                 // Refresh Button
                 Button {
-                    morphEngine.wifiMonitor.updateCurrentNetwork()
+                    Task {
+                        await morphEngine.wifiMonitor.updateCurrentNetwork()
+                    }
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "arrow.clockwise")
-                        Text("Refresh Network")
+                    HStack(spacing: 6) {
+                        if morphEngine.wifiMonitor.isScanning {
+                            ProgressView()
+                                .controlSize(.small)
+                                .frame(width: 8, height: 8)
+                            Text("Scanning...")
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                            Text("Refresh Network")
+                        }
                     }
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.secondary)
@@ -366,6 +375,7 @@ struct ContentView: View {
                     .background(Capsule().fill(Color.secondary.opacity(0.1)))
                 }
                 .buttonStyle(.plain)
+                .disabled(morphEngine.wifiMonitor.isScanning)
                 .help("Refresh Wi-Fi Scan")
                 
                 // Connection status pill
