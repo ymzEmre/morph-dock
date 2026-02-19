@@ -747,6 +747,8 @@ struct ContentView: View {
             wifiNetworkNames: [],
             apps: [] // Ensure apps array is initialized
         )
+        newProfile.tintColor = .purple
+        
         
         // If this is the absolute first profile, warn the user and backup current dock
         if profiles.isEmpty {
