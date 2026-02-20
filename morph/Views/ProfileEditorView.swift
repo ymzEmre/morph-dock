@@ -162,54 +162,63 @@ struct ProfileEditorView: View {
     var appsSection: some View {
         VStack(spacing: 12) {
             
-            // Sync from Dock Button
-            Button {
-                importFromDock()
-            } label: {
-                HStack(spacing: 6) {
-                    if isSyncingDock {
-                        ProgressView()
-                            .controlSize(.small)
-                            .frame(width: 12, height: 12)
-                    } else {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 11))
+            GeometryReader { proxy in
+                HStack(spacing: 12) {
+                    // Search (75%)
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
+                        
+                        TextField("Search apps...", text: $searchQuery)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 13))
                     }
+                    .padding(.horizontal, 10)
+                    .frame(maxHeight: .infinity)
+                    .background {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(.quaternary.opacity(0.4))
+                    }
+                    .frame(width: (proxy.size.width - 12) * 0.75)
                     
-                    Text(isSyncingDock ? "Syncing..." : "Sync from active Dock")
-                        .font(.system(size: 11, weight: .medium))
-                    HelpTooltip(text: "Updates this profile with your current macOS Dock layout")
-                        .padding(.leading, 2)
+                    // Sync from Dock Button (25%)
+                    Button {
+                        importFromDock()
+                    } label: {
+                        HStack(spacing: 4) {
+                            if isSyncingDock {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .frame(width: 10, height: 10)
+                            } else {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                    .font(.system(size: 11))
+                            }
+                            
+                            Text("Sync")
+                                .font(.system(size: 11, weight: .medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                
+                            HelpTooltip(text: "Updates this profile with your current macOS Dock layout")
+                                .padding(.leading, 1)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color.blue.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.blue.opacity(0.2), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isSyncingDock)
+                    .help("Restarts Dock to capture current layout and order")
+                    .frame(width: (proxy.size.width - 12) * 0.25)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(Color.blue.opacity(0.1))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.blue.opacity(0.2), lineWidth: 1)
-                )
             }
-            .buttonStyle(.plain)
-            .disabled(isSyncingDock)
-            .padding(.horizontal, 20)
-            .help("Restarts Dock to capture current layout and order")
-            
-            // Search
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                
-                TextField("Search apps...", text: $searchQuery)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 13))
-            }
-            .padding(10)
-            .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(.quaternary.opacity(0.5))
-            }
+            .frame(height: 32)
             .padding(.horizontal, 20)
             
             // Current apps (based on selectedApps)
@@ -542,7 +551,7 @@ struct ProfileEditorView: View {
                 .font(.system(size: 13, weight: .medium, design: .monospaced))
             
             if network == wifiMonitor.currentSSID {
-                Text("current")
+                Text("Connected")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(.green)
                     .padding(.horizontal, 6)
@@ -679,10 +688,6 @@ struct ProfileEditorView: View {
     // MARK: - Footer
     var editorFooter: some View {
         HStack {
-            Text("\(selectedApps.count) apps selected")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-            
             Spacer()
             
             Button("Cancel") {
