@@ -376,7 +376,7 @@ struct SettingsView: View {
                 }
             }
             .labelsHidden()
-            .frame(width: 140)
+            .frame(width: 100)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
