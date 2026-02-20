@@ -20,7 +20,7 @@ struct NetworkStatusView: View {
                     .frame(width: 44, height: 44)
                     .shadow(color: iconColor.opacity(0.3), radius: 6, y: 2)
                 
-                Image(systemName: wifiMonitor.signalIcon)
+                Image(systemName: wifiMonitor.isConnected ? "wifi" : "wifi.slash")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(.white)
             }

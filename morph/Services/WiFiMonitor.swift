@@ -21,8 +21,6 @@ final class WiFiMonitor: NSObject {
     var currentSSID: String = "Scanning..."
     var isConnected: Bool = false
     var isScanning: Bool = false
-    var signalStrength: Int = 0
-    var bssid: String?
     var locationAuthStatus: String = "Not Determined"
     
     private var timer: Timer?
@@ -130,7 +128,6 @@ final class WiFiMonitor: NSObject {
         if let ssid = getSSIDViaCoreWLAN() {
             currentSSID = ssid
             isConnected = true
-            updateSignalStrength()
             print("🦎 [WiFi] CoreWLAN detected: \(ssid)")
             isScanning = false
             return
@@ -147,7 +144,6 @@ final class WiFiMonitor: NSObject {
         if let ssid = getSSIDViaCoreWLAN() {
             currentSSID = ssid
             isConnected = true
-            updateSignalStrength()
             return
         }
         // 2. Fallback
@@ -158,7 +154,6 @@ final class WiFiMonitor: NSObject {
         if let ssid = getSSIDViaShellCommand() {
             currentSSID = ssid
             isConnected = true
-            updateSignalStrength()
             print("🦎 [WiFi] Shell fallback detected: \(ssid)")
             return
         }
@@ -167,14 +162,11 @@ final class WiFiMonitor: NSObject {
         if checkAnyNetworkConnection() {
             currentSSID = "Connected (non-Wi-Fi)"
             isConnected = true
-            signalStrength = 100
             return
         }
         
         currentSSID = "No Network"
         isConnected = false
-        signalStrength = 0
-        bssid = nil
     }
     
     private func checkForNetworkChange() {
@@ -184,20 +176,15 @@ final class WiFiMonitor: NSObject {
         if let ssid = getSSIDViaCoreWLAN() {
             currentSSID = ssid
             isConnected = true
-            updateSignalStrength()
         } else if let ssid = getSSIDViaShellCommand() {
             currentSSID = ssid
             isConnected = true
-            updateSignalStrength()
         } else if checkAnyNetworkConnection() {
             currentSSID = "Connected (non-Wi-Fi)"
             isConnected = true
-            signalStrength = 100
         } else {
             currentSSID = "No Network"
             isConnected = false
-            signalStrength = 0
-            bssid = nil
         }
         
         // Fire callback only on actual SSID change
@@ -243,18 +230,6 @@ final class WiFiMonitor: NSObject {
         return false
     }
     
-    /// Update signal strength from CoreWLAN
-    private func updateSignalStrength() {
-        guard let interface = CWWiFiClient.shared().interface() else {
-            signalStrength = 50
-            return
-        }
-        
-        let rssi = interface.rssiValue()
-        signalStrength = normalizeRSSI(rssi)
-        bssid = interface.bssid()
-    }
-    
     /// Run a shell command and return stdout
     private func runCommand(_ path: String, arguments: [String]) -> String? {
         let process = Process()
@@ -273,36 +248,6 @@ final class WiFiMonitor: NSObject {
             return String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
         } catch {
             return nil
-        }
-    }
-    
-    // MARK: - Helpers
-    
-    private func normalizeRSSI(_ rssi: Int) -> Int {
-        if rssi == 0 { return 50 }
-        if rssi <= -100 { return 0 }
-        if rssi >= -30 { return 100 }
-        return 2 * (rssi + 100)
-    }
-    
-    var signalQuality: String {
-        switch signalStrength {
-        case 75...100: return "Excellent"
-        case 50..<75: return "Good"
-        case 25..<50: return "Fair"
-        case 1..<25: return "Weak"
-        default: return "No Signal"
-        }
-    }
-    
-    var signalIcon: String {
-        if !isConnected { return "wifi.slash" }
-        switch signalStrength {
-        case 75...100: return "wifi"
-        case 50..<75: return "wifi"
-        case 25..<50: return "wifi.exclamationmark"
-        case 1..<25: return "wifi.exclamationmark"
-        default: return "wifi"
         }
     }
     

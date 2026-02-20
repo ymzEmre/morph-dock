@@ -329,7 +329,7 @@ struct ContentView: View {
                         )
                         .frame(width: 32, height: 32)
                     
-                    Image(systemName: morphEngine.wifiMonitor.signalIcon)
+                    Image(systemName: morphEngine.wifiMonitor.isConnected ? "wifi" : "wifi.slash")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(.white)
                 }
