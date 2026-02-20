@@ -19,12 +19,12 @@ struct MenuBarView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 // Text("🦎")
                 //     .font(.system(size: 14))
                 
                 Text("Dock Morph")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
                 
                 Spacer()
                 
@@ -33,7 +33,8 @@ struct MenuBarView: View {
                     set: { morphEngine.isAutoMorphEnabled = $0 }
                 )) {
                     Text("Auto-Morph")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .fixedSize(horizontal: true, vertical: false)
                 }
                 .toggleStyle(.switch)
                 .controlSize(.mini)
