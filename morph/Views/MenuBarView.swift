@@ -187,3 +187,7 @@ struct MenuBarView: View {
         .frame(width: 280)
     }
 }
+
+#Preview {
+    MenuBarView(morphEngine: MorphEngine())
+}

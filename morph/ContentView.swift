@@ -102,10 +102,10 @@ struct ContentView: View {
                 // Auto-morph toggle
                 HStack {
                     Image(systemName: "wand.and.stars")
-                    
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.leading, 4)
                     Text("Auto-Morph")
                         .fixedSize(horizontal: true, vertical: false)
-                    
                     Spacer()
                     
                     Toggle("", isOn: Binding(
@@ -117,7 +117,7 @@ struct ContentView: View {
                     .tint(.purple)
                     .scaleEffect(0.8)
                     
-                    HelpTooltip(text: "Automatically switch Dock profiles when Wi-Fi changes")
+                   HelpTooltip(text: "Automatically switch Dock profiles when Wi-Fi changes")
                 }
             }
         }
