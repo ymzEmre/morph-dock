@@ -23,7 +23,7 @@ struct ContentView: View {
     @State private var showingAddProfile = false
     @State private var showingHistory = false
     @State private var animateIn = false
-    @State private var selectedSection: SidebarSection = .dashboard
+    @AppStorage("selectedSidebarSection") private var selectedSection: SidebarSection = .dashboard
     
     enum SidebarSection: String, CaseIterable {
         case dashboard = "Dashboard"
@@ -448,7 +448,7 @@ struct ContentView: View {
                 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
-                        Text("Default macOS Dock")
+                        Text("Default Dock")
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(isActive ? color : .primary)
                     }

@@ -13,60 +13,87 @@ struct MenuBarView: View {
     
     @Query(sort: \DockProfile.createdAt) private var profiles: [DockProfile]
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("selectedSidebarSection") private var selectedSection: ContentView.SidebarSection = .dashboard
     
     var body: some View {
         VStack(spacing: 0) {
             // Header
             HStack(spacing: 8) {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.purple)
+                // Text("🦎")
+                //     .font(.system(size: 14))
                 
                 Text("Dock Morph")
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                 
                 Spacer()
                 
-                Circle()
-                    .fill(morphEngine.wifiMonitor.isConnected ? .green : .red)
-                    .frame(width: 8, height: 8)
+                Toggle(isOn: Binding(
+                    get: { morphEngine.isAutoMorphEnabled },
+                    set: { morphEngine.isAutoMorphEnabled = $0 }
+                )) {
+                    Text("Auto-Morph")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .tint(.purple)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             
+
+            
             Divider()
             
-            // Current Network
-            HStack(spacing: 8) {
-                Image(systemName: morphEngine.wifiMonitor.signalIcon)
-                    .font(.system(size: 14))
-                    .foregroundStyle(.blue)
+            // Profiles Section
+            VStack(alignment: .leading, spacing: 4) {
+                Text("PROFILES")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.tertiary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 4)
                 
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(morphEngine.wifiMonitor.currentSSID)
-                        .font(.system(size: 12, weight: .semibold))
-                    
-                    Text(morphEngine.statusMessage)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.secondary)
+                // Default Profile
+                Button {
+                    Task {
+                        await morphEngine.restoreOriginalDock()
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "macwindow")
+                            .font(.system(size: 13))
+                            .foregroundStyle(morphEngine.isOriginalState ? .primary : .secondary)
+                            .frame(width: 20)
+                        
+                        Text("Default Dock")
+                            .font(.system(size: 12, weight: morphEngine.isOriginalState ? .bold : .medium))
+                            .foregroundStyle(morphEngine.isOriginalState ? .primary : .secondary)
+                            
+                        Spacer()
+                        
+                        if morphEngine.isOriginalState {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(.primary)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+                    .background(morphEngine.isOriginalState ? Color.gray.opacity(0.15) : Color.clear)
                 }
+                .buttonStyle(.plain)
+                .disabled(morphEngine.isOriginalState)
                 
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            
-            Divider()
-            
-            // Profiles
-            VStack(spacing: 2) {
+                // Custom Profiles
                 ForEach(profiles) { profile in
                     Button {
                         Task {
                             await morphEngine.applyProfile(profile)
                         }
                     } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 10) {
                             Image(systemName: profile.environment.icon)
                                 .font(.system(size: 13))
                                 .foregroundStyle(profile.isActive ? profile.tintColor : .secondary)
@@ -74,6 +101,7 @@ struct MenuBarView: View {
                             
                             Text(profile.name)
                                 .font(.system(size: 12, weight: profile.isActive ? .bold : .medium))
+                                .foregroundStyle(profile.isActive ? profile.tintColor : .secondary)
                             
                             Spacer()
                             
@@ -82,14 +110,11 @@ struct MenuBarView: View {
                                     .font(.system(size: 11, weight: .bold))
                                     .foregroundStyle(profile.tintColor)
                             }
-                            
-                            Text("\(profile.apps.count) apps")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(.tertiary)
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
+                        .background(profile.isActive ? profile.tintColor.opacity(0.15) : Color.clear)
                     }
                     .buttonStyle(.plain)
                 }
@@ -98,91 +123,56 @@ struct MenuBarView: View {
             
             Divider()
             
-            // Restore Original Dock
-            Button {
-                Task {
-                    await morphEngine.restoreOriginalDock()
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.uturn.backward.circle.fill")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.orange)
-                        .frame(width: 20)
-                    
-                    Text("Restore Original Dock")
-                        .font(.system(size: 12, weight: .medium))
-                    
-                    Spacer()
-                    
-                    if morphEngine.isOriginalState {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.green)
+            // App Actions
+            VStack(spacing: 2) {
+                Button {
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: "main")
+                    dismiss()
+                } label: {
+                    HStack {
+                        Label("Open App", systemImage: "macwindow")
+                            .font(.system(size: 12, weight: .medium))
+                        Spacer()
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(morphEngine.isOriginalState || !morphEngine.dockManager.hasOriginalBackup)
-            .opacity(morphEngine.dockManager.hasOriginalBackup ? 1.0 : 0.5)
-            
-            Divider()
-            
-            // Auto Morph Toggle
-            HStack {
-                Toggle(isOn: Binding(
-                    get: { morphEngine.isAutoMorphEnabled },
-                    set: { morphEngine.isAutoMorphEnabled = $0 }
-                )) {
-                    Label("Auto-Morph", systemImage: "wand.and.stars")
-                        .font(.system(size: 12, weight: .medium))
+                .buttonStyle(.plain)
+                
+                Button {
+                    selectedSection = .settings
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: "main")
+                    dismiss()
+                } label: {
+                    HStack {
+                        Label("Settings", systemImage: "gearshape")
+                            .font(.system(size: 12, weight: .medium))
+                        Spacer()
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
                 }
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            
-            Divider()
-            
-            // Open Main Window & Quit
-            Button {
-                openWindow(id: "main")
-            } label: {
-                HStack {
-                    Label("Open Morph", systemImage: "macwindow")
-                        .font(.system(size: 12, weight: .medium))
-                    Spacer()
-                    Text("⌘O")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.tertiary)
+                .buttonStyle(.plain)
+                
+                Button {
+                    NSApplication.shared.terminate(nil)
+                } label: {
+                    HStack {
+                        Label("Quit", systemImage: "power")
+                            .font(.system(size: 12, weight: .medium))
+                        Spacer()
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            
-            Button {
-                NSApplication.shared.terminate(nil)
-            } label: {
-                HStack {
-                    Label("Quit Morph", systemImage: "power")
-                        .font(.system(size: 12, weight: .medium))
-                    Spacer()
-                    Text("⌘Q")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.tertiary)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.bottom, 4)
+            .padding(.vertical, 6)
         }
         .frame(width: 280)
     }
