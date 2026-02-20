@@ -223,8 +223,6 @@ struct ProfileCardView: View {
             .frame(maxWidth: 300)
         } else {
             HStack(spacing: 5) {
-                Image(systemName: "globe")
-                    .font(.system(size: 9, weight: .bold))
                 Text("No associated Wi-Fi networks")
                     .font(.system(size: 11, weight: .medium))
             }
@@ -240,27 +238,42 @@ struct ProfileCardView: View {
     
     // MARK: - Apps Row
     private var appsRow: some View {
-        HStack(spacing: -6) {
-            ForEach(Array(profile.apps.prefix(8).enumerated()), id: \.element.id) { index, app in
-                AppIconBubble(app: app)
-                    .offset(x: CGFloat(index) * 2)
-                    .zIndex(Double(8 - index))
+        Group {
+            if profile.apps.isEmpty {
+                HStack(spacing: 5) {
+                    Text("No associated Apps")
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color.secondary.opacity(0.08)))
+                .onTapGesture {
+                    onEdit()
+                }
+            } else {
+                HStack(spacing: -6) {
+                    ForEach(Array(profile.apps.prefix(8).enumerated()), id: \.element.id) { index, app in
+                        AppIconBubble(app: app)
+                            .offset(x: CGFloat(index) * 2)
+                            .zIndex(Double(8 - index))
+                    }
+                    
+                    if profile.apps.count > 8 {
+                        Text("+\(profile.apps.count - 8)")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(profile.tintColor)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule()
+                                    .fill(profile.tintColor.opacity(0.12))
+                                    .stroke(profile.tintColor.opacity(0.2), lineWidth: 0.5)
+                            )
+                            .padding(.leading, 12)
+                    }
+                }
             }
-            
-            if profile.apps.count > 8 {
-                Text("+\(profile.apps.count - 8)")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundStyle(profile.tintColor)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule()
-                            .fill(profile.tintColor.opacity(0.12))
-                            .stroke(profile.tintColor.opacity(0.2), lineWidth: 0.5)
-                    )
-                    .padding(.leading, 12)
-            }
-            
         }
     }
     
