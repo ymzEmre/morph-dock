@@ -56,7 +56,7 @@ struct morphApp: App {
         // Main Window
         WindowGroup(id: "main") {
             ContentView(morphEngine: morphEngine, appSettings: appSettings)
-                .frame(minWidth: 760, minHeight: 520)
+                .frame(minWidth: 800, minHeight: 520)
                 .onAppear {
                     appSettings.applyAllSettings()
                     
@@ -85,7 +85,6 @@ struct morphApp: App {
         }
         .modelContainer(sharedModelContainer)
         .windowStyle(.automatic)
-        .defaultSize(width: 900, height: 620)
         
         // Menu Bar Extra
         MenuBarExtra(isInserted: Binding(

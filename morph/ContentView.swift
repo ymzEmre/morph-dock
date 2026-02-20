@@ -42,11 +42,11 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+                .navigationSplitViewColumnWidth(210)
         } detail: {
             detailContent
         }
-        .frame(minWidth: 760, minHeight: 520)
+        .frame(minWidth: 800, minHeight: 400)
         .onAppear {
             morphEngine.setModelContext(modelContext)
             morphEngine.createDefaultProfilesIfNeeded()
