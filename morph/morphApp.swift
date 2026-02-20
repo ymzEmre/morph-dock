@@ -54,7 +54,7 @@ struct morphApp: App {
 
     var body: some Scene {
         // Main Window
-        WindowGroup(id: "main") {
+        Window("Dock Morph", id: "main") {
             ContentView(morphEngine: morphEngine, appSettings: appSettings)
                 .frame(minWidth: 800, minHeight: 520)
                 .onAppear {
