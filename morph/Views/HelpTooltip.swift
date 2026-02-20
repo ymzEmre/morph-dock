@@ -13,7 +13,7 @@ struct HelpTooltip: View {
     var body: some View {
         Image(systemName: "questionmark.circle")
             .font(.system(size: 11))
-            .foregroundStyle(.secondary.opacity(0.7))
+            .foregroundStyle(.secondary.opacity(0.5))
             .help(text)
     }
 }
