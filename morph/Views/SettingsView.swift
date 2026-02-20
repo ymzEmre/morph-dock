@@ -80,7 +80,7 @@ struct SettingsView: View {
     // MARK: - Appearance Section
     private var appearanceSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(title: "Appearance", icon: "eye.fill", color: .blue)
+            sectionHeader(title: "Appearance")
             
             VStack(spacing: 0) {
                 // Show in Dock
@@ -142,7 +142,7 @@ struct SettingsView: View {
     // MARK: - Startup Section
     private var startupSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(title: "Startup & Quit", icon: "power", color: .green)
+            sectionHeader(title: "Startup & Quit")
             
             VStack(spacing: 0) {
                 settingsToggleRow(
@@ -182,13 +182,13 @@ struct SettingsView: View {
     // MARK: - About Section
     private var aboutSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(title: "About", icon: "info.circle.fill", color: .orange)
+            sectionHeader(title: "About")
             
             VStack(spacing: 0) {
                 // Version
                 infoRow(
                     icon: "tag.fill",
-                    iconColor: .purple,
+                    iconColor: .yellow,
                     title: "Version",
                     value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
                 )
@@ -207,12 +207,8 @@ struct SettingsView: View {
     
     // MARK: - Reusable Components
     
-    private func sectionHeader(title: String, icon: String, color: Color) -> some View {
+    private func sectionHeader(title: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(color)
-            
             Text(title)
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
