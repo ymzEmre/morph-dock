@@ -20,6 +20,7 @@ struct ProfileEditorView: View {
     @State private var showingDeleteConfirmation = false
     
     @State private var newWifiName: String = ""
+    @State private var isManualWifiEntryEnabled: Bool = false
     @State private var knownNetworks: [String] = []
     @State private var showingNetworkPicker = false
     @State private var selectedApps: Set<String> = []
@@ -489,36 +490,58 @@ struct ProfileEditorView: View {
     }
     
     private var wifiManualEntry: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Or type manually")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.tertiary)
-                .padding(.horizontal, 20)
-            
-            HStack(spacing: 8) {
-                Image(systemName: "character.cursor.ibeam")
-                    .font(.system(size: 14))
-                    .foregroundStyle(profile.tintColor)
-                
-                TextField("Enter Wi-Fi network name (SSID)", text: $newWifiName)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 13))
-                    .onSubmit { addWifiNetwork() }
-                
-                Button(action: addWifiNetwork) {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 18))
-                        .foregroundStyle(profile.tintColor)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Toggle(isOn: Binding(
+                    get: { isManualWifiEntryEnabled },
+                    set: { newValue in
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            isManualWifiEntryEnabled = newValue
+                            if !newValue {
+                                newWifiName = ""
+                            }
+                        }
+                    }
+                )) {
+                    Text("Enter Wi-Fi network manually")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
-                .disabled(newWifiName.isEmpty)
-            }
-            .padding(12)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(.quaternary.opacity(0.5))
+                .toggleStyle(.switch)
+                .tint(profile.tintColor)
+                .controlSize(.mini)
+                .fixedSize()
+                
+                Spacer()
             }
             .padding(.horizontal, 20)
+            
+            if isManualWifiEntryEnabled {
+                HStack(spacing: 8) {
+                    Image(systemName: "character.cursor.ibeam")
+                        .font(.system(size: 14))
+                        .foregroundStyle(profile.tintColor)
+                    
+                    TextField("Enter Wi-Fi network name (SSID)", text: $newWifiName)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 13))
+                        .onSubmit { addWifiNetwork() }
+                    
+                    Button(action: addWifiNetwork) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 18))
+                            .foregroundStyle(profile.tintColor)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(newWifiName.isEmpty)
+                }
+                .padding(12)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.quaternary.opacity(0.5))
+                }
+                .padding(.horizontal, 20)
+            }
         }
     }
     
@@ -643,7 +666,6 @@ struct ProfileEditorView: View {
                     }
                 }
                 .padding(10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.05)))
             }
             .padding(.horizontal, 20)
             
