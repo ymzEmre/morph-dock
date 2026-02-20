@@ -56,7 +56,7 @@ struct morphApp: App {
         // Main Window
         Window("Dock Morph", id: "main") {
             ContentView(morphEngine: morphEngine, appSettings: appSettings)
-                .frame(minWidth: 800, minHeight: 490)
+                .frame(minWidth: 820, minHeight: 490)
                 .onAppear {
                     appSettings.applyAllSettings()
                     
