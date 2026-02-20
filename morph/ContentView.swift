@@ -299,7 +299,7 @@ struct ContentView: View {
                             .scaleEffect(0.7)
                         Text("Morphing...")
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.purple)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }

@@ -106,7 +106,7 @@ final class MorphEngine {
     @MainActor
     func applyProfile(_ profile: DockProfile) async {
         isMorphing = true
-        statusMessage = "🦎 Morphing to \(profile.name)..."
+        statusMessage = "Morphing to \(profile.name)..."
         
         // Deactivate all profiles
         if let context = modelContext {
