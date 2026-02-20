@@ -703,7 +703,7 @@ struct ProfileEditorView: View {
     // MARK: - Helpers
     
     private let displayColors: [Color] = [
-        .purple, .blue, .cyan, .green, .mint, .orange, .yellow, .red, .pink, .indigo, .brown, .gray
+        .blue, .purple, .cyan, .green, .mint, .orange, .yellow, .red, .pink, .indigo, .brown, .gray
     ]
     
     private func isSameColor(_ c1: Color, _ c2: Color) -> Bool {
