@@ -229,6 +229,7 @@ struct SettingsView: View {
             Toggle("", isOn: isOn)
                 .toggleStyle(.switch)
                 .tint(.purple)
+                .controlSize(.small)
                 .labelsHidden()
         }
         .padding(.horizontal, 16)
