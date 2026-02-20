@@ -15,10 +15,10 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                // Header
-                headerSection
-                    .opacity(animateIn ? 1 : 0)
-                    .offset(y: animateIn ? 0 : 20)
+//                // Header
+//                headerSection
+//                    .opacity(animateIn ? 1 : 0)
+//                    .offset(y: animateIn ? 0 : 20)
                 
                 // Appearance Settings
                 appearanceSection
@@ -35,7 +35,8 @@ struct SettingsView: View {
                     .opacity(animateIn ? 1 : 0)
                     .offset(y: animateIn ? 0 : 50)
             }
-            .padding(24)
+            .padding(.horizontal, 20)
+            .padding(.top, 0)
         }
         .background {
             settingsBackground
@@ -47,35 +48,6 @@ struct SettingsView: View {
         }
     }
     
-    // MARK: - Header
-    private var headerSection: some View {
-        HStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [.purple, .blue],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 44, height: 44)
-                    .shadow(color: .purple.opacity(0.3), radius: 8, y: 3)
-                
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Settings")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
-            }
-            
-            Spacer()
-        }
-    }
     
     // MARK: - Appearance Section
     private var appearanceSection: some View {
@@ -86,7 +58,7 @@ struct SettingsView: View {
                 // Show in Dock
                 settingsToggleRow(
                     icon: "dock.rectangle",
-                    iconColor: .purple,
+                    iconColor: .secondary,
                     title: "Show in Dock",
                     subtitle: "Show the app icon in Dock",
                     isOn: Binding(
@@ -210,7 +182,7 @@ struct SettingsView: View {
     private func sectionHeader(title: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
         }
         .padding(.leading, 4)

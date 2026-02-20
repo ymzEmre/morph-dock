@@ -42,11 +42,11 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+                .navigationSplitViewColumnWidth(min: 210, ideal: 210, max: 210)
         } detail: {
             detailContent
         }
-        .frame(minWidth: 760, minHeight: 520)
+        .frame(minWidth: 760, minHeight: 490)
         .onAppear {
             morphEngine.setModelContext(modelContext)
             morphEngine.createDefaultProfilesIfNeeded()
@@ -226,7 +226,8 @@ struct ContentView: View {
                 .opacity(animateIn ? 1 : 0)
                 .offset(y: animateIn ? 0 : 20)
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 0)
         }
         .background {
             meshGradientBackground
@@ -566,7 +567,7 @@ struct ContentView: View {
             VStack(spacing: 14) {
                 HStack {
                     Text("Profiles")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
                     
                     Text("\(profiles.count)")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
@@ -643,7 +644,8 @@ struct ContentView: View {
                     .padding(.vertical, 50)
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 0)
         }
         .background {
             meshGradientBackground
