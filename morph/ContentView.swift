@@ -153,13 +153,6 @@ struct ContentView: View {
                         Text("Profiles")
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                         
-                        Text("\(profiles.count + 1)") // +1 for Default
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.accentColor.gradient))
-                        
                         Spacer()
                         
                         // Add Profile Button
@@ -572,8 +565,15 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 14) {
                 HStack {
-                    Text("All Profiles")
+                    Text("Profiles")
                         .font(.system(size: 18, weight: .bold, design: .rounded))
+                    
+                    Text("\(profiles.count)")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.accentColor.gradient))
                     
                     Spacer()
                     
