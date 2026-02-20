@@ -484,6 +484,8 @@ struct ContentView: View {
                                 } else {
                                     Image(systemName: "arrow.triangle.2.circlepath")
                                     Text("Sync Dock")
+                                    HelpTooltip(text: "Updates the Default profile with your current macOS Dock layout")
+                                        .padding(.leading, 2)
                                 }
                             }
                             .font(.system(size: 10, weight: .semibold))

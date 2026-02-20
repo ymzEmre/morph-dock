@@ -178,6 +178,8 @@ struct ProfileEditorView: View {
                     
                     Text(isSyncingDock ? "Syncing..." : "Sync from active Dock")
                         .font(.system(size: 11, weight: .medium))
+                    HelpTooltip(text: "Updates this profile with your current macOS Dock layout")
+                        .padding(.leading, 2)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)

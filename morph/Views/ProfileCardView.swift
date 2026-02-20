@@ -155,6 +155,8 @@ struct ProfileCardView: View {
                                 .foregroundStyle(profile.tintColor)
                                 Text("Sync Dock")
                                 .foregroundStyle(.white)
+                                HelpTooltip(text: "Overrides this profile with your current macOS Dock layout")
+                                    .padding(.leading, 2)
                             }
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(profile.tintColor)
