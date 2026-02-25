@@ -251,9 +251,6 @@ struct ContentView: View {
         VStack(spacing: 0) {
             // Top row: Brand + Status
             HStack(spacing: 10) {
-                Text("🦎")
-                    .font(.system(size: 24))
-                
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Dock Morph")
                         .font(.system(size: 20, weight: .bold, design: .rounded))
