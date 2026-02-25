@@ -24,6 +24,7 @@ struct ContentView: View {
     @State private var showingHistory = false
     @State private var animateIn = false
     @AppStorage("selectedSidebarSection") private var selectedSection: SidebarSection = .dashboard
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     
     enum SidebarSection: String, CaseIterable {
         case dashboard = "Dashboard"
@@ -85,6 +86,17 @@ struct ContentView: View {
                     editingProfileInitialTab = .apps
                 }
             )
+        }
+        .sheet(isPresented: Binding(
+            get: { !hasSeenOnboarding },
+            set: { _ in hasSeenOnboarding = true }
+        )) {
+            OnboardingView(isPresented: Binding(
+                get: { !hasSeenOnboarding },
+                set: { dismissed in hasSeenOnboarding = !dismissed }
+            ))
+            // Prevent user from swiping away without acknowledging
+            .interactiveDismissDisabled()
         }
     }
     

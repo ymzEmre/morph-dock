@@ -274,7 +274,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Morph needs your location to detect the Wi-Fi network name (SSID) and automatically switch your Dock layout.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Morph needs location access ONLY to detect your connected Wi-Fi network name (SSID). We DO NOT collect, track, or access your GPS data or physical location.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -321,7 +321,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Morph needs your location to detect the Wi-Fi network name (SSID) and automatically switch your Dock layout.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Morph needs location access ONLY to detect your connected Wi-Fi network name (SSID). We DO NOT collect, track, or access your GPS data or physical location.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
