@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import AppKit
 
 // MARK: - Morph Engine
 /// Orchestrates the Wi-Fi monitoring and Dock profile switching
@@ -16,6 +17,7 @@ final class MorphEngine {
     // MARK: - Properties
     let wifiMonitor = WiFiMonitor()
     let dockManager = DockManager()
+    let touchMonitor = TouchMonitor()
     
     var isAutoMorphEnabled: Bool = true {
         didSet {
@@ -36,6 +38,21 @@ final class MorphEngine {
     init() {
         isAutoMorphEnabled = UserDefaults.standard.object(forKey: "isAutoMorphEnabled") as? Bool ?? true
         morphDelay = UserDefaults.standard.double(forKey: "app.delayDuration")
+        
+        // Touch Monitor bindings
+        touchMonitor.onSwipeLeft = { [weak self] in
+            guard let self = self else { return }
+            Task { @MainActor in
+                await self.restoreOriginalDock()
+            }
+        }
+        
+        touchMonitor.onSwipeRight = { [weak self] in
+            guard let self = self else { return }
+            Task { @MainActor in
+                self.activateNextProfile()
+            }
+        }
         
         wifiMonitor.onNetworkChanged = { [weak self] newSSID in
             guard let self else { return }
@@ -148,6 +165,25 @@ final class MorphEngine {
 
         
         isMorphing = false
+    }
+    
+    /// Activate the next available profile (Cycle through profiles)
+    @MainActor
+    func activateNextProfile() {
+        guard let context = modelContext else { return }
+        let descriptor = FetchDescriptor<DockProfile>()
+        guard let profiles = try? context.fetch(descriptor), !profiles.isEmpty else { return }
+        
+        if let currentIndex = profiles.firstIndex(where: { $0.isActive }) {
+            let nextIndex = (currentIndex + 1) % profiles.count
+            Task {
+                await self.applyProfile(profiles[nextIndex])
+            }
+        } else {
+            Task {
+                await self.applyProfile(profiles[0])
+            }
+        }
     }
     
     /// Restore Dock to its original state (before any morph)
@@ -264,4 +300,61 @@ struct MorphHistoryEntry: Identifiable {
     let profileName: String
     let networkName: String
     let timestamp: Date
+}
+
+// MARK: - Touch Monitor
+final class TouchMonitor {
+    var onSwipeLeft: (() -> Void)?
+    var onSwipeRight: (() -> Void)?
+    
+    private var globalMonitor: Any?
+    private var localMonitor: Any?
+    
+    init() {
+        startMonitoring()
+    }
+    
+    func startMonitoring() {
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
+        let accessEnabled = AXIsProcessTrustedWithOptions(options as CFDictionary)
+        
+        if accessEnabled {
+            globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .swipe) { [weak self] event in
+                self?.handleSwipe(event)
+            }
+            localMonitor = NSEvent.addLocalMonitorForEvents(matching: .swipe) { [weak self] event in
+                self?.handleSwipe(event)
+                return event
+            }
+            print("🦎 [TouchMonitor] Started NSEvent swipe monitoring.")
+        } else {
+            print("⚠️ [TouchMonitor] Accessibility permissions missing! Global gestures won't work.")
+        }
+    }
+    
+    func stopMonitoring() {
+        if let gm = globalMonitor {
+            NSEvent.removeMonitor(gm)
+            globalMonitor = nil
+        }
+        if let lm = localMonitor {
+            NSEvent.removeMonitor(lm)
+            localMonitor = nil
+        }
+        print("🦎 [TouchMonitor] Stopped monitoring.")
+    }
+    
+    private func handleSwipe(_ event: NSEvent) {
+        if event.deltaX == 1.0 {
+            print("🦎 [TouchMonitor] Detected Swipe Right")
+            onSwipeRight?()
+        } else if event.deltaX == -1.0 {
+            print("🦎 [TouchMonitor] Detected Swipe Left")
+            onSwipeLeft?()
+        }
+    }
+    
+    deinit {
+        stopMonitoring()
+    }
 }
