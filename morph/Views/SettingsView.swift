@@ -9,16 +9,17 @@ import SwiftUI
 
 struct SettingsView: View {
     let appSettings: AppSettings
+    let dockWindowController: DockWindowController
     
     @State private var animateIn = false
     
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-//                // Header
-//                headerSection
-//                    .opacity(animateIn ? 1 : 0)
-//                    .offset(y: animateIn ? 0 : 20)
+                // Native Dock Section
+                nativeDockSection
+                    .opacity(animateIn ? 1 : 0)
+                    .offset(y: animateIn ? 0 : 20)
                 
                 // Appearance Settings
                 appearanceSection
@@ -48,6 +49,170 @@ struct SettingsView: View {
         }
     }
     
+    // MARK: - Native Dock Section
+    private var nativeDockSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            sectionHeader(title: "Native Dock Overlay")
+            
+            VStack(spacing: 0) {
+                // Enable Native Dock
+                settingsToggleRow(
+                    icon: "dock.rectangle",
+                    iconColor: .purple,
+                    title: "Enable Native Dock",
+                    subtitle: "Show a custom dock overlay at the bottom of the screen",
+                    isOn: Binding(
+                        get: { dockWindowController.isNativeDockEnabled },
+                        set: { newValue in
+                            dockWindowController.isNativeDockEnabled = newValue
+                            if newValue {
+                                dockWindowController.updateWithDefaultDock()
+                            }
+                        }
+                    ),
+                    tooltip: "Hide the macOS Dock from System Settings → Desktop & Dock → Auto-Hide, then use this instead"
+                )
+                
+                if dockWindowController.isNativeDockEnabled {
+                    Divider()
+                        .padding(.leading, 52)
+                    
+                    // Auto-Hide
+                    settingsToggleRow(
+                        icon: "arrow.down.to.line",
+                        iconColor: .cyan,
+                        title: "Auto-Hide Dock",
+                        subtitle: "Automatically hide and show the dock",
+                        isOn: Binding(
+                            get: { dockWindowController.isAutoHideEnabled },
+                            set: { dockWindowController.isAutoHideEnabled = $0 }
+                        )
+                    )
+                    
+                    Divider()
+                        .padding(.leading, 52)
+                    
+                    // Magnification
+                    settingsToggleRow(
+                        icon: "plus.magnifyingglass",
+                        iconColor: .orange,
+                        title: "Magnification",
+                        subtitle: "Enlarge dock icons when hovering",
+                        isOn: Binding(
+                            get: { dockWindowController.magnificationEnabled },
+                            set: { dockWindowController.magnificationEnabled = $0 }
+                        )
+                    )
+                    
+                    Divider()
+                        .padding(.leading, 52)
+                    
+                    // Icon Size Slider
+                    sliderRow(
+                        icon: "square.resize",
+                        iconColor: .blue,
+                        title: "Icon Size",
+                        subtitle: "\(Int(dockWindowController.iconSize))px",
+                        value: Binding(
+                            get: { dockWindowController.iconSize },
+                            set: { dockWindowController.iconSize = $0 }
+                        ),
+                        range: 32...72
+                    )
+                    
+                    if dockWindowController.magnificationEnabled {
+                        Divider()
+                            .padding(.leading, 52)
+                        
+                        // Magnification Size Slider
+                        sliderRow(
+                            icon: "arrow.up.left.and.arrow.down.right",
+                            iconColor: .green,
+                            title: "Magnification Size",
+                            subtitle: "\(Int(dockWindowController.magnificationSize))px",
+                            value: Binding(
+                                get: { dockWindowController.magnificationSize },
+                                set: { dockWindowController.magnificationSize = $0 }
+                            ),
+                            range: 48...128
+                        )
+                    }
+                    
+                    Divider()
+                        .padding(.leading, 52)
+                    
+                    // Preview / Test Button
+                    HStack(spacing: 14) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.indigo.opacity(0.12))
+                                .frame(width: 34, height: 34)
+                            
+                            Image(systemName: "eye.fill")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.indigo)
+                        }
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Show/Hide Dock")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.primary)
+                            
+                            Text(dockWindowController.isVisible ? "Dock is visible" : "Dock is hidden")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
+                        
+                        Spacer()
+                        
+                        Button {
+                            if dockWindowController.isVisible {
+                                dockWindowController.hideDock()
+                            } else {
+                                dockWindowController.showDock()
+                            }
+                        } label: {
+                            Text(dockWindowController.isVisible ? "Hide" : "Show")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(Color.indigo.gradient))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Color.white.opacity(0.1), lineWidth: 0.5)
+                    }
+                    .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
+            }
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: dockWindowController.isNativeDockEnabled)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: dockWindowController.magnificationEnabled)
+            
+            // Helper text
+            if dockWindowController.isNativeDockEnabled {
+                HStack(spacing: 8) {
+                    Image(systemName: "info.circle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.blue)
+                    
+                    Text("Hide macOS Dock: System Settings → Desktop & Dock → Automatically hide and show the Dock")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 8)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
     
     // MARK: - Appearance Section
     private var appearanceSection: some View {
@@ -231,6 +396,45 @@ struct SettingsView: View {
                 .tint(.purple)
                 .controlSize(.small)
                 .labelsHidden()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+    
+    private func sliderRow(
+        icon: String,
+        iconColor: Color,
+        title: String,
+        subtitle: String,
+        value: Binding<CGFloat>,
+        range: ClosedRange<CGFloat>
+    ) -> some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(iconColor.opacity(0.12))
+                    .frame(width: 34, height: 34)
+                
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(iconColor)
+            }
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                
+                Text(subtitle)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            
+            Spacer()
+            
+            Slider(value: value, in: range, step: 4)
+                .frame(width: 120)
+                .tint(.purple)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

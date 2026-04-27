@@ -14,6 +14,7 @@ struct ContentView: View {
     
     let morphEngine: MorphEngine
     let appSettings: AppSettings
+    let dockWindowController: DockWindowController
     
     @State private var editingProfile: DockProfile?
     @State private var editingProfileInitialTab: ProfileEditorView.EditorTab = .apps
@@ -145,7 +146,7 @@ struct ContentView: View {
         case .profiles:
             profilesListView
         case .settings:
-            SettingsView(appSettings: appSettings)
+            SettingsView(appSettings: appSettings, dockWindowController: dockWindowController)
         }
     }
     
@@ -800,6 +801,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(morphEngine: MorphEngine(), appSettings: AppSettings())
+    ContentView(morphEngine: MorphEngine(), appSettings: AppSettings(), dockWindowController: DockWindowController())
         .modelContainer(for: DockProfile.self, inMemory: true)
 }

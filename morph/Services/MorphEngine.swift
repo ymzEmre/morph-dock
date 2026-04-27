@@ -18,6 +18,7 @@ final class MorphEngine {
     let wifiMonitor = WiFiMonitor()
     let dockManager = DockManager()
     let touchMonitor = TouchMonitor()
+    var dockWindowController: DockWindowController?
     
     var isAutoMorphEnabled: Bool = true {
         didSet {
@@ -144,6 +145,9 @@ final class MorphEngine {
             try await dockManager.applyProfile(profile)
             statusMessage = "\(profile.name) active!"
             
+            // Update native dock overlay if enabled
+            dockWindowController?.updateFromProfile(profile)
+            
             // Add to history
             morphHistory.insert(MorphHistoryEntry(
                 profileName: profile.name,
@@ -210,6 +214,9 @@ final class MorphEngine {
             currentProfileName = nil
             isOriginalState = true
             statusMessage = "Original Dock restored!"
+            
+            // Restore native dock to default
+            dockWindowController?.updateWithDefaultDock()
             
             // Add to history
             morphHistory.insert(MorphHistoryEntry(

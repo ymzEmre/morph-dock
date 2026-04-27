@@ -23,7 +23,7 @@ final class MorphAppDelegate: NSObject, NSApplicationDelegate {
         } else {
             // Default: Keep selected (Backup current state)
             Task { @MainActor in
-                await morphEngine?.dockManager.saveOriginalBackup()
+                morphEngine?.dockManager.saveOriginalBackup()
             }
             print("🦎 [App] Quit Behavior: Keep Selected (Backup saved)")
             Thread.sleep(forTimeInterval: 0.2)
@@ -38,6 +38,7 @@ struct morphApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var morphEngine = MorphEngine()
     @State private var appSettings = AppSettings()
+    @State private var dockWindowController = DockWindowController()
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -55,7 +56,7 @@ struct morphApp: App {
     var body: some Scene {
         // Main Window
         Window("Dock Morph", id: "main") {
-            ContentView(morphEngine: morphEngine, appSettings: appSettings)
+            ContentView(morphEngine: morphEngine, appSettings: appSettings, dockWindowController: dockWindowController)
                 .frame(minWidth: 820, minHeight: 490)
                 .onAppear {
                     appSettings.applyAllSettings()
@@ -64,11 +65,22 @@ struct morphApp: App {
                     appDelegate.morphEngine = morphEngine
                     appDelegate.appSettings = appSettings
                     
+                    // Wire dock window controller to morph engine
+                    morphEngine.dockWindowController = dockWindowController
+                    
                     // Backup dock on app launch (if safe)
                     // We need a slight delay to ensure modelContext is ready in ContentView
                     Task {
                         try? await Task.sleep(for: .seconds(0.5))
                         await morphEngine.syncDefaultProfile()
+                        
+                        // Initialize native dock if enabled
+                        if dockWindowController.isNativeDockEnabled {
+                            await MainActor.run {
+                                dockWindowController.updateWithDefaultDock()
+                                dockWindowController.createAndShowDock()
+                            }
+                        }
                     }
                 }
                 .onChange(of: scenePhase) { _, newPhase in
