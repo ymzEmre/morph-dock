@@ -2,9 +2,11 @@
 
 A native macOS utility that automatically switches your Dock layout based on your connected Wi-Fi network.
 
-<!-- **[Download MorphDock.dmg (Latest Release)](https://github.com/ymzEmre/apple-macos-morph-dock/releases/latest/download/MorphDock.dmg)** · Requires macOS 26.1+ -->
+**[Download MorphDock.dmg](https://drive.google.com/file/d/1xRXdqBaV1gtVHXnUVhLHEEwP0exkVqN7/view?usp=share_link)** · Requires macOS 26.1+
 
 Built with SwiftUI, SwiftData, CoreWLAN, and AppKit, Morph Dock lets you maintain separate Dock app sets for different environments—such as Office, Home, or Cafe—and morphs your Dock automatically as you move between networks.
+
+![Morph Dock](https://lh3.googleusercontent.com/d/1t12X2ST5w5M8fBj0pJNY0jJmnRyISqS6)
 
 ## Features
 
@@ -30,7 +32,7 @@ macOS requires Location Services authorization (`NSLocationWhenInUseUsageDescrip
 
 Download the latest release disk image and drag **Morph Dock** into your **Applications** folder:
 
-- [Download MorphDock.dmg (Latest Release)](https://github.com/ymzEmre/apple-macos-morph-dock/releases/latest/download/MorphDock.dmg)
+- [Download MorphDock.dmg](https://drive.google.com/file/d/1xRXdqBaV1gtVHXnUVhLHEEwP0exkVqN7/view?usp=share_link)
 
 When launching for the first time, grant Location permission so Morph Dock can read your Wi-Fi SSID.
 
