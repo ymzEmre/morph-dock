@@ -4,12 +4,16 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Morph Dock</string>
+	<key>CFBundleName</key>
+	<string>Morph Dock</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
+	<key>NSLocationUsageDescription</key>
+	<string>Needs location access only to detect your connected Wi-Fi network name (SSID). We do not collect, track, or access your GPS data or physical location.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Needs location access only to detect your connected Wi-Fi network name (SSID). We do not collect, track, or access your GPS data or physical location.</string>
 </dict>
