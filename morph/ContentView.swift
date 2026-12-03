@@ -51,6 +51,9 @@ struct ContentView: View {
         .onAppear {
             morphEngine.setModelContext(modelContext)
             morphEngine.createDefaultProfilesIfNeeded()
+            if hasSeenOnboarding {
+                morphEngine.wifiMonitor.requestLocationAccessIfNeeded()
+            }
             
             withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.2)) {
                 animateIn = true
@@ -98,6 +101,11 @@ struct ContentView: View {
             // Prevent user from swiping away without acknowledging
             .interactiveDismissDisabled()
         }
+        .onChange(of: hasSeenOnboarding) { _, newValue in
+            if newValue {
+                morphEngine.wifiMonitor.requestLocationAccessIfNeeded()
+            }
+        }
     }
     
     // MARK: - Sidebar
@@ -112,13 +120,14 @@ struct ContentView: View {
             
             Section("Quick Actions") {
                 // Auto-morph toggle
-                HStack {
+                HStack(spacing: 6) {
                     Image(systemName: "wand.and.stars")
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.leading, 4)
                     Text("Auto-Morph")
                         .fixedSize(horizontal: true, vertical: false)
-                    Spacer()
+                    HelpTooltip(text: "Automatically switch Dock profiles when Wi-Fi changes")
+                    Spacer(minLength: 4)
                     
                     Toggle("", isOn: Binding(
                         get: { morphEngine.isAutoMorphEnabled },
@@ -126,10 +135,8 @@ struct ContentView: View {
                     ))
                     .labelsHidden()
                     .toggleStyle(.switch)
+                    .controlSize(.small)
                     .tint(.purple)
-                    .scaleEffect(0.8)
-                    
-                   HelpTooltip(text: "Automatically switch Dock profiles when Wi-Fi changes")
                 }
             }
         }
@@ -355,6 +362,28 @@ struct ContentView: View {
                 }
                 
                 Spacer()
+                
+                if morphEngine.wifiMonitor.needsLocationPermission {
+                    Button {
+                        if morphEngine.wifiMonitor.isLocationDenied {
+                            morphEngine.wifiMonitor.openLocationSettings()
+                        } else {
+                            morphEngine.wifiMonitor.requestLocationAccessIfNeeded()
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: morphEngine.wifiMonitor.isLocationDenied ? "location.slash.fill" : "location.fill")
+                            Text(morphEngine.wifiMonitor.isLocationDenied ? "Location Settings" : "Allow Location")
+                        }
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.orange.opacity(0.15)))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Location permission is required by macOS to read your Wi-Fi SSID")
+                }
                 
                 // Refresh Button
                 Button {
@@ -748,7 +777,7 @@ struct ContentView: View {
             morphEngine.statusMessage = "\(profile.name) updated!"
             print("🦎 [Sync] Updated profile \(profile.name) with \(newApps.count) apps from Dock")
         } else {
-            morphEngine.statusMessage = "Could not read form Dock"
+            morphEngine.statusMessage = "Could not read from Dock"
         }
     }
     
