@@ -77,6 +77,11 @@ final class MorphEngine {
                 await self.handleNetworkChange(to: newSSID)
             }
         }
+        
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            self?.touchMonitor.startMonitoring()
+        }
     }
     
     func setModelContext(_ context: ModelContext) {
@@ -311,7 +316,6 @@ final class TouchMonitor {
     private var localMonitor: Any?
     
     init() {
-        startMonitoring()
     }
     
     func startMonitoring() {

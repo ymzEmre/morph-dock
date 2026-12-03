@@ -114,21 +114,22 @@ final class DockManager {
     
     /// Read the current Dock plist
     private func readDockPlist() -> [String: Any]? {
-        // Use defaults read to get current dock configuration
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("morph_dock_export_\(UUID().uuidString).plist")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+        
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
-        process.arguments = ["export", "com.apple.dock", "-"]
-        
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = Pipe()
+        process.arguments = ["export", "com.apple.dock", tempURL.path]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
         
         do {
             try process.run()
             process.waitUntilExit()
+            guard process.terminationStatus == 0 else { return nil }
             
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            
+            let data = try Data(contentsOf: tempURL)
             guard let plist = try PropertyListSerialization.propertyList(from: data, options: .mutableContainersAndLeaves, format: nil) as? [String: Any] else {
                 return nil
             }
@@ -143,19 +144,19 @@ final class DockManager {
     /// Write the modified Dock plist
     private func writeDockPlist(_ plist: [String: Any]) throws {
         let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("morph_dock_import_\(UUID().uuidString).plist")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
         
-        // Write using defaults import
+        try data.write(to: tempURL, options: .atomic)
+        
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
-        process.arguments = ["import", "com.apple.dock", "-"]
-        
-        let inputPipe = Pipe()
-        process.standardInput = inputPipe
-        process.standardError = Pipe()
+        process.arguments = ["import", "com.apple.dock", tempURL.path]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
         
         try process.run()
-        inputPipe.fileHandleForWriting.write(data)
-        inputPipe.fileHandleForWriting.closeFile()
         process.waitUntilExit()
         
         guard process.terminationStatus == 0 else {
@@ -172,8 +173,8 @@ final class DockManager {
         } else {
             process.arguments = ["Dock"]
         }
-        process.standardError = Pipe()
-        process.standardOutput = Pipe()
+        process.standardError = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
         
         do {
             try process.run()
