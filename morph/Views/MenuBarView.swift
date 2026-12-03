@@ -10,6 +10,8 @@ import SwiftData
 
 struct MenuBarView: View {
     let morphEngine: MorphEngine
+    var onOpenMainWindow: (() -> Void)? = nil
+    var onClose: (() -> Void)? = nil
     
     @Query(sort: \DockProfile.createdAt) private var profiles: [DockProfile]
     @Environment(\.openWindow) private var openWindow
@@ -127,9 +129,17 @@ struct MenuBarView: View {
             // App Actions
             VStack(spacing: 2) {
                 Button {
+                    if let onClose {
+                        onClose()
+                    } else {
+                        dismiss()
+                    }
                     NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: "main")
-                    dismiss()
+                    if let onOpenMainWindow {
+                        onOpenMainWindow()
+                    } else {
+                        openWindow(id: "main")
+                    }
                 } label: {
                     HStack {
                         Label("Open App", systemImage: "macwindow")
@@ -144,9 +154,17 @@ struct MenuBarView: View {
                 
                 Button {
                     selectedSection = .settings
+                    if let onClose {
+                        onClose()
+                    } else {
+                        dismiss()
+                    }
                     NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: "main")
-                    dismiss()
+                    if let onOpenMainWindow {
+                        onOpenMainWindow()
+                    } else {
+                        openWindow(id: "main")
+                    }
                 } label: {
                     HStack {
                         Label("Settings", systemImage: "gearshape")
