@@ -6,7 +6,7 @@ A native macOS utility that automatically switches your Dock layout based on you
 
 Built with SwiftUI, SwiftData, CoreWLAN, and AppKit, Morph Dock lets you maintain separate Dock app sets for different environments—such as Office, Home, or Cafe—and morphs your Dock automatically as you move between networks.
 
-![Morph Dock](https://drive.google.com/file/d/1mczlGjZBr2agcyJhu0iRxDVmaDKuL1g8/view?usp=share_link)
+![Morph Dock](https://lh3.googleusercontent.com/d/1mczlGjZBr2agcyJhu0iRxDVmaDKuL1g8)
 
 ## Features
 
