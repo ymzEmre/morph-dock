@@ -86,4 +86,6 @@ Contributions, issues, and feature requests are welcome. Feel free to open an is
 
 ## License
 
-This project is open source. Add a `LICENSE` file to specify the terms under which it is distributed.
+Copyright (c) 2026 ymzEmre. All rights reserved.
+
+This software is provided for personal, non-commercial use only. Commercial use and redistribution—with or without modification—are strictly prohibited. See [LICENSE](LICENSE) for full terms.
